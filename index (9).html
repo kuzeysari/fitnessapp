@@ -1,0 +1,1844 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Astrokuzey">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="description" content="Astrokuzey — Kişiselleştirilmiş fitness uygulaması. Ücretsiz, internet gerekmez.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Astrokuzey — Kişisel Fitness Programı</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ═══ RESET & ROOT ═══ */
+:root{
+  --bg:#0a0a0a;--surf:#161616;--surf2:#1e1e1e;--border:#2a2a2a;
+  --accent:#e8ff3c;--accent2:#ff4c1f;--text:#f0f0f0;--sub:#aaa;--muted:#777;
+  --done-bg:#162208;--done-border:#3a6a1a;
+  --max-w:680px;--sidebar:280px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{height:-webkit-fill-available}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:'DM Sans',system-ui,sans-serif;
+  min-height:100vh;overflow-x:hidden;
+  padding-top:env(safe-area-inset-top);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+
+/* ═══ DESKTOP LAYOUT ═══ */
+@media(min-width:900px){
+  body{display:grid;grid-template-columns:var(--sidebar) 1fr;grid-template-rows:auto 1fr;min-height:100vh}
+  .hdr{grid-column:1;grid-row:1/3;border-right:1px solid var(--border);border-bottom:none;
+    flex-direction:column;align-items:flex-start;justify-content:flex-start;
+    padding:32px 24px;position:sticky;top:0;height:100vh;overflow-y:auto}
+  .hdr-right{margin-top:auto;padding-top:20px;flex-direction:column;align-items:flex-start;gap:8px;width:100%}
+  .icon-btn.lang-btn,.icon-btn#settingsBtn{width:100%;justify-content:flex-start;padding:0 14px;gap:8px;touch-action:manipulation}
+  .hdr-divider{display:block}
+  .app-main{grid-column:2;grid-row:1/3;overflow-y:auto;max-width:none}
+  .screen{max-width:none}
+  .onboard,.wizard,.gen-screen-inner{max-width:var(--max-w);margin:0 auto;padding:40px 32px}
+  .panel{max-width:var(--max-w);margin:0 auto}
+  .tabs{justify-content:flex-start;padding:0 32px;max-width:calc(var(--max-w) + 64px);margin:0 auto}
+  .modal{border-radius:12px;margin:auto;margin-bottom:0}
+  .hdr-nav{display:flex;flex-direction:column;gap:6px;margin-top:32px;width:100%}
+  .hdr-nav-item{background:none;border:1px solid transparent;color:var(--muted);padding:10px 12px;
+    border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;text-align:left;
+    font-family:"DM Sans",sans-serif;transition:all .2s;display:flex;align-items:center;gap:8px}
+  .hdr-nav-item:hover{background:var(--surf);color:var(--text);border-color:var(--border)}
+  .hdr-nav-item.active{background:var(--surf2);color:var(--accent);border-color:var(--accent)}
+}
+@media(max-width:899px){
+  /* Reset grid to normal flow on mobile */
+  body{display:block !important}
+  .hdr{position:relative;height:auto;border-right:none;border-bottom:1px solid var(--border)}
+  .hdr-right{flex-direction:row;align-items:center;margin-top:0;padding-top:0}
+  .icon-btn.lang-btn,.icon-btn#settingsBtn{width:auto;justify-content:center;padding:0 12px}
+  .hdr-nav,.hdr-divider{display:none}
+  .app-main{width:100%;display:block}
+}
+
+/* ═══ HEADER ═══ */
+.hdr{padding:16px 20px 14px;border-bottom:1px solid var(--border);display:flex;align-items:flex-end;justify-content:space-between;gap:10px;background:var(--bg)}
+.hdr-left .hdr-tag{font-size:10px;letter-spacing:3px;color:var(--accent);text-transform:uppercase;margin-bottom:3px}
+.hdr-left .hdr-title{font-family:"Bebas Neue",sans-serif;font-size:clamp(30px,7vw,52px);line-height:.9}
+.hdr-left .hdr-title span{color:var(--accent)}
+.hdr-tagline{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.4;display:none}
+@media(min-width:900px){.hdr-tagline{display:block}}
+.hdr-right{display:flex;gap:8px;align-items:center;flex-shrink:0}
+.hdr-divider{height:1px;background:var(--border);margin:20px 0;width:100%}
+.icon-btn{background:var(--surf2);border:1px solid var(--border);color:var(--sub);
+  width:38px;height:38px;border-radius:8px;cursor:pointer;font-size:15px;
+  display:flex;align-items:center;justify-content:center;transition:all .2s;
+  font-family:"DM Sans",sans-serif;font-weight:700;white-space:nowrap}
+.icon-btn:hover{border-color:var(--accent);color:var(--accent)}
+.lang-btn{width:auto;padding:0 12px;font-size:12px;letter-spacing:.5px;gap:6px}
+#settingsBtn{display:none}
+
+/* ═══ APP MAIN ═══ */
+.app-main{width:100%;min-height:100vh}
+
+/* ═══ SCREENS ═══ */
+.screen{display:none;flex-direction:column}
+.screen.active{display:flex}
+
+/* ═══ ONBOARD ═══ */
+.onboard{padding:24px 20px;max-width:var(--max-w)}
+.ob-hero{font-size:clamp(22px,4vw,32px);font-weight:800;line-height:1.15;margin-bottom:8px}
+.ob-sub{font-size:14px;color:var(--sub);line-height:1.65;margin-bottom:22px}
+.features{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:22px}
+@media(min-width:600px){.features{grid-template-columns:repeat(4,1fr)}}
+.feat{background:var(--surf);border:1px solid var(--border);border-radius:8px;padding:14px}
+.feat-icon{font-size:22px;margin-bottom:5px}
+.feat-title{font-size:13px;font-weight:700;margin-bottom:2px;color:var(--text)}
+.feat-sub{font-size:12px;color:var(--sub)}
+.start-btn{background:var(--accent);color:#0a0a0a;font-weight:800;font-size:16px;border:none;
+  padding:15px 32px;border-radius:6px;cursor:pointer;width:100%;font-family:"DM Sans",sans-serif;
+  transition:transform .1s;touch-action:manipulation}
+.start-btn:active{transform:scale(.98)}
+.legal-note{font-size:11px;color:var(--muted);margin-top:12px;line-height:1.6;text-align:center}
+
+/* ═══ WIZARD ═══ */
+.wizard{padding:20px;max-width:var(--max-w);flex:1;display:flex;flex-direction:column}
+.wiz-progress{height:3px;background:var(--border);border-radius:3px;margin-bottom:24px}
+.wiz-fill{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:3px;transition:width .4s}
+.step-num{font-size:10px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:6px}
+.step-q{font-size:clamp(18px,4vw,24px);font-weight:800;line-height:1.2;margin-bottom:4px;color:var(--text)}
+.step-hint{font-size:13px;color:var(--sub);margin-bottom:20px;line-height:1.55}
+.opts{display:flex;flex-direction:column;gap:8px}
+@media(min-width:600px){.opts.opts-2col{display:grid;grid-template-columns:1fr 1fr}}
+.opt{background:var(--surf);border:2px solid var(--border);border-radius:8px;padding:14px 16px;
+  cursor:pointer;text-align:left;display:flex;align-items:center;gap:13px;width:100%;transition:all .15s;
+  touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.opt:hover{border-color:#555;background:var(--surf2)}
+.opt.selected{border-color:var(--accent);background:#1c2200}
+.opt-check{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:12px;transition:all .15s;color:transparent}
+.opt.selected .opt-check{background:var(--accent);border-color:var(--accent);color:#000;font-weight:800}
+.opt-label{font-size:14px;font-weight:700;color:var(--text)}
+.opt-sub{font-size:12px;color:var(--sub);margin-top:2px}
+/* INPUT */
+.inp-wrap{margin-bottom:16px}
+.inp-row{display:flex;gap:12px;flex-wrap:wrap}
+.inp-field{flex:1;min-width:120px}
+.inp-label{font-size:11px;letter-spacing:2px;color:var(--sub);text-transform:uppercase;margin-bottom:7px;display:block;font-weight:600}
+.inp{width:100%;background:var(--surf);border:2px solid var(--border);color:var(--text);
+  padding:13px 14px;border-radius:8px;font-size:17px;outline:none;transition:border .2s;
+  font-family:"DM Sans",sans-serif;font-weight:500;-webkit-appearance:none}
+.inp:focus{border-color:var(--accent)}
+.inp::placeholder{color:var(--muted)}
+.inp-hint{font-size:11px;color:var(--muted);margin-top:5px}
+/* WEIGHT TARGET */
+.weight-target{background:var(--surf2);border:1px solid var(--border);border-radius:8px;
+  padding:14px;margin-top:12px;display:none}
+.weight-target.show{display:block}
+.weight-target-lbl{font-size:12px;color:var(--sub);margin-bottom:8px;font-weight:600}
+.wiz-nav{display:flex;gap:10px;margin-top:22px;padding-bottom:24px}
+.nav-back{background:none;border:2px solid var(--border);color:var(--sub);padding:12px 18px;
+  border-radius:6px;cursor:pointer;font-size:13px;font-family:"DM Sans",sans-serif;font-weight:600}
+.nav-next{background:var(--accent);color:#000;border:none;padding:12px 24px;border-radius:6px;
+  cursor:pointer;font-size:14px;font-weight:800;margin-left:auto;font-family:"DM Sans",sans-serif;
+  touch-action:manipulation}
+.nav-next:disabled{opacity:.3;cursor:not-allowed}
+
+/* ═══ GENERATING ═══ */
+.gen-screen{padding:60px 20px;align-items:center;justify-content:center;text-align:center;flex:1}
+.gen-spinner{width:52px;height:52px;border:3px solid var(--border);border-top-color:var(--accent);
+  border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 20px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.gen-title{font-family:"Bebas Neue",sans-serif;font-size:30px;margin-bottom:6px}
+.gen-status{font-size:13px;color:var(--sub)}
+
+/* ═══ TABS ═══ */
+.tabs{display:flex;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none;padding:0 16px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:13px 12px;
+  cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap;
+  background:none;border-top:none;border-left:none;border-right:none;transition:all .2s;font-family:"DM Sans",sans-serif}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* ═══ PANELS ═══ */
+.panel{display:none;padding:20px}
+.panel.active{display:block}
+
+/* ═══ DAY PANEL ═══ */
+.day-hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;flex-wrap:wrap;gap:8px}
+.day-name{font-family:"Bebas Neue",sans-serif;font-size:clamp(30px,7vw,48px);line-height:1}
+.day-focus{font-size:10px;letter-spacing:2px;color:var(--accent2);text-transform:uppercase;margin-top:3px;font-weight:700}
+.day-prog-num{font-family:"Bebas Neue",sans-serif;font-size:26px;color:var(--accent);line-height:1;text-align:right}
+.day-prog-lbl{font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase}
+.prog-bar{height:3px;background:var(--border);border-radius:3px;margin-bottom:18px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:3px;transition:width .4s;width:0}
+.sec-lbl{font-size:10px;font-weight:700;letter-spacing:3px;color:var(--muted);text-transform:uppercase;
+  padding-bottom:7px;border-bottom:1px solid var(--border);margin:16px 0 8px}
+
+/* ═══ EXERCISE ═══ */
+.ex{background:var(--surf);border:1px solid var(--border);border-radius:8px;padding:12px 14px;
+  margin-bottom:8px;position:relative;overflow:hidden;transition:background .2s,border-color .2s}
+.ex-stripe{position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent);
+  transform:scaleY(0);transition:transform .2s;transform-origin:center}
+.ex.done .ex-stripe{transform:scaleY(1);background:var(--done-border)}
+.ex.done{background:var(--done-bg);border-color:var(--done-border)}
+.ex-tap{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;touch-action:manipulation;padding:2px 0}
+.ex-name{flex:1;font-size:14px;font-weight:700;color:var(--text);line-height:1.3}
+.ex.done .ex-name{color:var(--muted)}
+.ex.done .ex-name-text{text-decoration:line-through}
+.ex-sets{font-family:"Bebas Neue",sans-serif;font-size:18px;color:var(--accent);white-space:nowrap;flex-shrink:0}
+.ex.done .ex-sets{color:var(--done-border)}
+.chk{width:24px;height:24px;border-radius:50%;border:2px solid var(--border);display:flex;
+  align-items:center;justify-content:center;font-size:12px;flex-shrink:0;transition:all .2s;
+  color:transparent;background:transparent}
+.ex.done .chk{background:var(--done-border);border-color:var(--done-border);color:#fff}
+.ex-note{font-size:12px;color:var(--sub);margin-top:6px;line-height:1.5}
+.optimal-badge{font-size:9px;font-weight:700;letter-spacing:1px;background:var(--accent);
+  color:#000;border-radius:3px;padding:2px 6px;text-transform:uppercase;vertical-align:middle}
+/* MUSCLE BARS */
+.muscle-bars{display:flex;flex-direction:column;gap:4px;margin-top:8px;padding:10px 12px;
+  background:var(--surf2);border-radius:6px}
+.muscle-row{display:flex;align-items:center;gap:8px}
+.muscle-name{font-size:11px;color:var(--sub);width:130px;flex-shrink:0}
+.muscle-bar-bg{flex:1;height:5px;background:var(--border);border-radius:3px;overflow:hidden}
+.muscle-bar-fill{height:100%;border-radius:3px}
+.muscle-pct{font-size:10px;color:var(--muted);width:30px;text-align:right;flex-shrink:0}
+.ex-footer{display:flex;align-items:center;gap:8px;margin-top:8px}
+.swap-btn{background:none;border:1px solid var(--border);color:var(--muted);font-size:11px;
+  padding:5px 10px;border-radius:4px;cursor:pointer;font-family:"DM Sans",sans-serif;transition:all .15s}
+.swap-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ═══ TIP ═══ */
+.tip{background:var(--surf2);border:1px solid var(--border);border-left:3px solid var(--accent);
+  border-radius:8px;padding:12px 14px;margin:12px 0}
+.tip-lbl{font-size:10px;letter-spacing:2px;color:var(--accent);text-transform:uppercase;margin-bottom:4px;font-weight:700}
+.tip-txt{font-size:13px;color:var(--sub);line-height:1.65}
+
+/* ═══ COMPLETE BANNER ═══ */
+.complete-banner{display:none;background:linear-gradient(135deg,#1a3a0a,#0d2208);
+  border:1px solid var(--done-border);border-radius:12px;padding:24px;text-align:center;margin:14px 0}
+.complete-banner.show{display:block;animation:popIn .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes popIn{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.cb-emoji{font-size:44px;margin-bottom:8px}
+.cb-title{font-family:"Bebas Neue",sans-serif;font-size:30px;color:var(--accent);letter-spacing:1px}
+.cb-sub{font-size:13px;color:var(--sub);margin-top:4px;line-height:1.6}
+.cb-stats{display:flex;justify-content:center;gap:32px;margin-top:16px}
+.cb-stat-val{font-family:"Bebas Neue",sans-serif;font-size:28px;color:var(--accent);line-height:1}
+.cb-stat-lbl{font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase}
+.reset-btn{background:none;border:1px solid var(--border);color:var(--muted);font-size:11px;
+  padding:8px 14px;border-radius:6px;cursor:pointer;margin-top:14px;font-family:"DM Sans",sans-serif;transition:all .2s}
+.reset-btn:hover{border-color:var(--accent2);color:var(--accent2)}
+
+/* ═══ NUTRITION ═══ */
+.macro-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}
+.macro-card{background:var(--surf);border:1px solid var(--border);border-radius:8px;padding:12px;text-align:center}
+.macro-val{font-family:"Bebas Neue",sans-serif;font-size:24px;color:var(--accent);line-height:1}
+.macro-unit{font-size:10px;color:var(--sub)}
+.macro-lbl{font-size:9px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin-top:2px}
+.macro-card.kcal .macro-val{color:var(--accent2)}
+.meal{background:var(--surf);border:1px solid var(--border);border-radius:8px;padding:13px 14px;margin-bottom:8px}
+.meal-hdr{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.meal-badge{font-size:11px;font-weight:700;background:var(--surf2);border:1px solid var(--border);border-radius:4px;padding:2px 8px;color:var(--sub)}
+.meal-name{font-size:12px;font-weight:700;text-transform:uppercase;color:var(--text)}
+.meal-items{font-size:13px;color:var(--sub);line-height:1.75}
+.meal-items strong{color:var(--text);font-weight:600}
+.meal-items em{color:var(--muted);font-style:normal}
+
+/* ═══ PROFILE ═══ */
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat-card{background:var(--surf);border:1px solid var(--border);border-radius:8px;padding:12px;text-align:center}
+.stat-val{font-family:"Bebas Neue",sans-serif;font-size:24px;color:var(--accent);line-height:1}
+.stat-lbl{font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-top:2px}
+.profile-card{background:var(--surf);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:10px}
+.profile-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)}
+.profile-row:last-child{border-bottom:none}
+.profile-key{font-size:12px;color:var(--sub)}
+.profile-val{font-size:13px;font-weight:700;color:var(--text)}
+.action-btn{border:none;padding:13px 20px;border-radius:6px;cursor:pointer;font-size:13px;
+  font-weight:700;width:100%;margin-top:8px;font-family:"DM Sans",sans-serif;transition:all .15s}
+.action-btn.danger{background:var(--accent2);color:#fff}
+.action-btn.ghost{background:none;border:1px solid var(--border);color:var(--sub)}
+
+/* ═══ CARDIO ═══ */
+.cardio-card{background:var(--surf);border:1px solid var(--border);border-radius:8px;padding:24px;text-align:center;margin-bottom:14px}
+.cardio-title{font-family:"Bebas Neue",sans-serif;font-size:28px;margin-bottom:3px}
+.cardio-sub{font-size:12px;color:var(--sub)}
+.cardio-stats{display:flex;justify-content:center;gap:28px;margin-top:16px}
+.cardio-stat-val{font-family:"Bebas Neue",sans-serif;font-size:28px;color:var(--accent);line-height:1}
+.cardio-stat-lbl{font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase}
+.cardio-var{background:var(--surf);border:1px solid var(--border);border-radius:8px;padding:13px 14px;margin-bottom:8px}
+.cardio-var-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:5px;gap:8px}
+.cardio-var-title{font-size:13px;font-weight:700}
+.cardio-var-sub{font-size:11px;color:var(--muted);white-space:nowrap}
+.cardio-var-detail{font-size:12px;color:var(--sub);line-height:1.55}
+
+/* ═══ DISCLAIMER / LEGAL ═══ */
+.disclaimer{background:var(--surf2);border:1px solid var(--border);border-left:3px solid var(--accent2);
+  border-radius:8px;padding:14px;margin:16px 0;font-size:12px;color:var(--sub);line-height:1.7}
+.disclaimer strong{color:var(--text)}
+.disclaimer-title{font-size:10px;letter-spacing:2px;color:var(--accent2);text-transform:uppercase;margin-bottom:6px;font-weight:700}
+.ai-badge{display:inline-flex;align-items:center;gap:6px;background:var(--surf2);border:1px solid var(--border);
+  border-radius:20px;padding:4px 12px;font-size:11px;color:var(--muted);margin-bottom:12px}
+
+/* ═══ FOOTER ═══ */
+.app-footer{padding:24px 20px;border-top:1px solid var(--border);margin-top:32px}
+.footer-links{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+.footer-link{font-size:12px;color:var(--muted);cursor:pointer;text-decoration:underline;background:none;border:none;font-family:"DM Sans",sans-serif}
+.footer-link:hover{color:var(--sub)}
+.footer-copy{font-size:11px;color:var(--muted);line-height:1.6}
+
+/* ═══ MODALS ═══ */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:100;display:none;align-items:flex-end;justify-content:center;pointer-events:none}
+.modal-overlay.open{pointer-events:auto}
+.modal-overlay.open{display:flex;pointer-events:auto}
+@media(min-width:600px){.modal-overlay{align-items:center}}
+.modal{background:var(--surf);border:1px solid var(--border);border-radius:16px 16px 0 0;
+  padding:22px 20px 32px;width:100%;max-width:540px;max-height:88vh;overflow-y:auto;animation:slideUp .28s ease}
+@media(min-width:600px){.modal{border-radius:12px;margin-bottom:0}}
+@keyframes slideUp{from{transform:translateY(60px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-title{font-family:"Bebas Neue",sans-serif;font-size:22px;margin-bottom:4px}
+.modal-sub{font-size:13px;color:var(--sub);margin-bottom:16px}
+.modal-opts{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.modal-opt{background:var(--surf2);border:1px solid var(--border);border-radius:8px;padding:13px 15px;
+  cursor:pointer;text-align:left;display:flex;align-items:center;justify-content:space-between;
+  width:100%;transition:all .15s}
+.modal-opt:hover{border-color:var(--accent)}
+.modal-opt-left{display:flex;flex-direction:column;gap:2px}
+.modal-opt-title{font-size:14px;font-weight:700;color:var(--text)}
+.modal-opt-sub{font-size:12px;color:var(--sub)}
+.modal-cancel{background:none;border:1px solid var(--border);color:var(--sub);padding:12px;
+  border-radius:6px;cursor:pointer;font-size:13px;width:100%;font-family:"DM Sans",sans-serif;font-weight:600}
+/* SWAP MODAL */
+/* ═══ MEAL CARDS ═══ */
+.meal-card{background:var(--surf);border:1px solid var(--border);border-radius:8px;
+  padding:14px;margin-bottom:10px;cursor:pointer;transition:all .15s;touch-action:manipulation}
+.meal-card:hover{border-color:var(--accent);background:var(--surf2)}
+.meal-card:active{transform:scale(.99)}
+.meal-card-hdr{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.meal-card-icon{font-size:24px;flex-shrink:0}
+.meal-card-info{flex:1}
+.meal-card-label{font-size:14px;font-weight:700;color:var(--text)}
+.meal-card-time{font-size:11px;color:var(--muted);margin-top:1px}
+.meal-card-kcal{text-align:right;flex-shrink:0}
+.meal-kcal-num{font-family:"Bebas Neue",sans-serif;font-size:22px;color:var(--accent2);line-height:1}
+.meal-kcal-lbl{font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.meal-card-arrow{font-size:20px;color:var(--muted);flex-shrink:0;padding-left:4px}
+.meal-card-name{font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px}
+.meal-card-desc{font-size:12px;color:var(--sub);margin-bottom:8px;line-height:1.5}
+.meal-macro-pills{display:flex;gap:6px;flex-wrap:wrap}
+.mpill{font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px}
+.mpill-p{background:#1a2e3a;color:#7fc8e8}
+.mpill-c{background:#2a2a0a;color:#c8c850}
+.mpill-f{background:#2a1a0a;color:#c89050}
+.meal-tag{font-size:10px;padding:2px 7px;border-radius:10px;background:var(--surf2);
+  color:var(--muted);border:1px solid var(--border)}
+.swap-ex{background:var(--surf2);border:1px solid var(--border);border-radius:8px;padding:13px;margin-bottom:8px;cursor:pointer;transition:all .15s}
+.swap-ex:hover{border-color:var(--accent)}
+.swap-ex.is-current{border-color:#444;cursor:default;opacity:.65}
+.swap-ex-top{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.swap-ex-name{font-size:13px;font-weight:700;flex:1}
+.swap-ex-sets{font-family:"Bebas Neue",sans-serif;font-size:16px;color:var(--accent)}
+.swap-ex-note{font-size:12px;color:var(--sub);margin-bottom:7px;line-height:1.4}
+.swap-mr{display:flex;align-items:center;gap:7px;margin-bottom:3px}
+.swap-mn{font-size:11px;color:var(--sub);width:120px;flex-shrink:0}
+.swap-mbg{flex:1;height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.swap-mf{height:100%;border-radius:2px}
+.swap-mp{font-size:10px;color:var(--muted);width:30px;text-align:right}
+/* LEGAL MODAL */
+.legal-content{font-size:13px;color:var(--sub);line-height:1.8}
+.legal-content h3{font-size:14px;color:var(--text);margin:16px 0 6px;font-weight:700}
+.legal-content p{margin-bottom:10px}
+</style>
+</head>
+<body>
+
+<!-- HEADER / SIDEBAR -->
+<header class="hdr">
+  <div class="hdr-left">
+    <div class="hdr-tag">Fitness · Beslenme · Gelişim</div>
+    <div class="hdr-title"><span>ASTRO</span><br>KUZEY</div>
+    <div class="hdr-tagline">Kişiselleştirilmiş antrenman ve<br>beslenme programı oluşturucu</div>
+  </div>
+  <!-- Desktop nav (visible only on PC) -->
+  <nav class="hdr-nav" id="desktopNav" style="display:none"></nav>
+  <div class="hdr-divider"></div>
+  <div class="hdr-right">
+    <button class="icon-btn lang-btn" id="langBtn" onclick="toggleLang()">🌐 TR</button>
+    <button class="icon-btn" id="settingsBtn" onclick="openSettings()">⚙️ Ayarlar</button>
+  </div>
+</header>
+
+<!-- APP MAIN -->
+<main class="app-main">
+
+<!-- ONBOARD -->
+<div class="screen active" id="s-onboard">
+  <div class="onboard">
+    <div style="margin-bottom:14px">
+      <div class="ai-badge">✨ Yapay Zeka Destekli</div>
+    </div>
+    <div class="ob-hero">Sana özel fitness programı,<br>saniyeler içinde.</div>
+    <div class="ob-sub">Boy, kilo, hedef ve ekipmanını gir. Antrenman ve beslenme programın anında oluşsun. Tamamen ücretsiz, internet gerekmez, cihazında kalıcı saklansın.</div>
+    <div class="features">
+      <div class="feat"><div class="feat-icon">🏋️</div><div class="feat-title">Kişisel Antrenman</div><div class="feat-sub">Hedefe göre optimal hareketler</div></div>
+      <div class="feat"><div class="feat-icon">🥗</div><div class="feat-title">Beslenme Planı</div><div class="feat-sub">Makro hesaplı öğünler</div></div>
+      <div class="feat"><div class="feat-icon">🔄</div><div class="feat-title">Hareket Değiştir</div><div class="feat-sub">Kas grubu analizi ile</div></div>
+      <div class="feat"><div class="feat-icon">💾</div><div class="feat-title">Kalıcı Kayıt</div><div class="feat-sub">Kapatsan da kaybolmaz</div></div>
+    </div>
+    <button class="start-btn" onclick="startWizard()">Programımı Oluştur →</button>
+    <div class="legal-note">Devam ederek <button class="footer-link" onclick="event.stopPropagation();openLegal('terms')">Kullanım Koşulları</button>'nı ve <button class="footer-link" onclick="event.stopPropagation();openLegal('disclaimer')">Sorumluluk Reddi</button>'ni kabul etmiş olursunuz. Bu uygulama tıbbi tavsiye vermez.</div>
+  </div>
+</div>
+
+<!-- WIZARD -->
+<div class="screen" id="s-wizard">
+  <div class="wizard">
+    <div class="wiz-progress"><div class="wiz-fill" id="wizFill"></div></div>
+    <div id="wizContent"></div>
+    <div class="wiz-nav">
+      <button class="nav-back" id="btnBack" onclick="wizBack()">← Geri</button>
+      <button class="nav-next" id="btnNext" onclick="wizNext()" disabled>Devam →</button>
+    </div>
+  </div>
+</div>
+
+<!-- GENERATING -->
+<div class="screen" id="s-generating">
+  <div class="gen-screen">
+    <div class="gen-spinner"></div>
+    <div class="gen-title">Program Hazırlanıyor</div>
+    <div class="gen-status" id="genStatus">Verilerini analiz ediyorum...</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="screen" id="s-app">
+  <div class="tabs" id="appTabs"></div>
+  <div id="appPanels"></div>
+</div>
+
+</main><!-- /app-main -->
+
+<!-- ═══ MODALS ═══ -->
+<!-- SETTINGS -->
+<div class="modal-overlay" id="settingsModal" onclick="closeModalBg(event)">
+  <div class="modal">
+    <div class="modal-title">Ayarlar</div>
+    <div class="modal-sub">Ne değiştirmek istiyorsun?</div>
+    <div class="modal-opts">
+      <button class="modal-opt" onclick="editSingle('goal')"><div class="modal-opt-left"><div class="modal-opt-title">Hedefi Değiştir</div><div class="modal-opt-sub">Kas, yağ yakma, kilo alma/verme...</div></div><span>🎯</span></button>
+      <button class="modal-opt" onclick="editSingle('target_weight')"><div class="modal-opt-left"><div class="modal-opt-title">Hedef Kilo Güncelle</div><div class="modal-opt-sub">Hedefe kaç kg var hesapla</div></div><span>⚖️</span></button>
+      <button class="modal-opt" onclick="editSingle('intensity')"><div class="modal-opt-left"><div class="modal-opt-title">Antrenman Yoğunluğu</div><div class="modal-opt-sub">Hafif / Orta / Ağır</div></div><span>⚡</span></button>
+      <button class="modal-opt" onclick="editSingle('days')"><div class="modal-opt-left"><div class="modal-opt-title">Antrenman Günleri</div><div class="modal-opt-sub">Haftada 2–5 gün</div></div><span>📅</span></button>
+      <button class="modal-opt" onclick="editSingle('equipment')"><div class="modal-opt-left"><div class="modal-opt-title">Ekipman</div><div class="modal-opt-sub">Salon / Dumbbell / Vücut ağırlığı</div></div><span>🏋️</span></button>
+      <button class="modal-opt" onclick="editSingle('cardio')"><div class="modal-opt-left"><div class="modal-opt-title">Kardiyo</div><div class="modal-opt-sub">Koşu, HIIT, yürüyüş...</div></div><span>🏃</span></button>
+      <button class="modal-opt" onclick="editSingle('meals')"><div class="modal-opt-left"><div class="modal-opt-title">Öğün Sayısı</div><div class="modal-opt-sub">3 / 4 / 5 öğün</div></div><span>🥗</span></button>
+      <button class="modal-opt" onclick="editSingle('body')"><div class="modal-opt-left"><div class="modal-opt-title">Boy / Kilo Güncelle</div><div class="modal-opt-sub">Kalori hesabını günceller</div></div><span>📏</span></button>
+      <button class="modal-opt" style="border-color:#ff4c1f33" onclick="fullReset()"><div class="modal-opt-left"><div class="modal-opt-title" style="color:var(--accent2)">Tamamen Sıfırla</div><div class="modal-opt-sub">Tüm veriler silinir</div></div><span style="color:var(--accent2)">🗑️</span></button>
+    </div>
+    <button class="modal-cancel" onclick="closeSettings()">İptal</button>
+  </div>
+</div>
+
+<!-- EDIT -->
+<div class="modal-overlay" id="editModal" onclick="closeModalBg(event)">
+  <div class="modal">
+    <div id="editContent"></div>
+    <div style="display:flex;gap:8px;margin-top:16px">
+      <button class="modal-cancel" style="flex:1" onclick="closeEdit()">İptal</button>
+      <button class="nav-next" style="flex:2;margin-left:0" id="editSaveBtn" onclick="saveEdit()">Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<!-- SWAP -->
+<div class="modal-overlay" id="swapModal" onclick="closeModalBg(event)">
+  <div class="modal">
+    <div class="modal-title" id="swapTitle">Hareket Değiştir</div>
+    <div class="modal-sub" id="swapSub"></div>
+    <div id="swapContent"></div>
+    <button class="modal-cancel" style="margin-top:12px" onclick="closeSwap()">İptal</button>
+  </div>
+</div>
+
+<!-- LEGAL -->
+<div class="modal-overlay" id="legalModal" onclick="closeModalBg(event)">
+  <div class="modal" id="legalContent"></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// DİL
+// ═══════════════════════════════════════════════
+let lang='tr';
+const TR={
+  'Üst Göğüs':'Üst Göğüs','Alt Göğüs':'Alt Göğüs','Göğüs':'Göğüs','İç Göğüs':'İç Göğüs',
+  'Orta Omuz':'Orta Omuz','Ön Omuz':'Ön Omuz','Lateral Omuz':'Yan Omuz','Arka Omuz':'Arka Omuz',
+  'Triceps Long Head':'Triceps İç Kafa','Triceps Lateral':'Triceps Dış Kafa','Triceps':'Triceps',
+  'Lat (Geniş Sırt)':'Geniş Sırt','Orta Sırt':'Orta Sırt','Alt Sırt':'Alt Sırt',
+  'Biceps':'Pazı (Biceps)','Brachialis':'Ön Kol Üstü','Biceps Long Head':'Pazı Uzun Kafa',
+  'Ön Kol':'Ön Kol','Trapez':'Trapez','Dış Rotator':'Dış Rotator','Rhomboid':'Sırt Orta Kası',
+  'Quadriceps':'Ön Bacak (Quadriceps)','Glute':'Kalça','Hamstring':'Arka Bacak (Hamstring)',
+  'Gastrocnemius':'Baldır Üst','Soleus':'Baldır Alt','Diz Çevresi':'Diz Çevresi',
+  'Üst Karın':'Üst Karın','Alt Karın':'Alt Karın','Oblique':'Yan Karın',
+  'Core (genel)':'Karın Bölgesi','Hip Flexor':'Kalça Kasları','Lat':'Geniş Sırt',
+  'Kardiyo':'Kardiyovasküler','Core':'Karın','Omuz':'Omuz','Sırt':'Sırt'
+};
+function muscleName(n){return lang==='tr'?(TR[n]||n):n;}
+function toggleLang(){
+  lang=lang==='tr'?'en':'tr';
+  document.getElementById('langBtn').textContent='🌐 '+(lang==='tr'?'TR':'EN');
+  if(program)loadApp();
+}
+
+// ═══════════════════════════════════════════════
+// YASAL METİNLER
+// ═══════════════════════════════════════════════
+function openLegal(type){
+  const texts={
+    disclaimer:`<div class="modal-title">⚠️ Sorumluluk Reddi</div>
+      <div class="legal-content">
+        <h3>Tıbbi Tavsiye Değildir</h3>
+        <p>Astrokuzey tarafından sunulan antrenman programları, beslenme planları ve kalori hesaplamaları <strong>genel bilgilendirme amaçlıdır</strong> ve herhangi bir tıbbi tavsiye, teşhis veya tedavi yerine geçmez.</p>
+        <h3>Yapay Zeka ile Oluşturulmuştur</h3>
+        <p>Bu uygulama tarafından oluşturulan programlar <strong>yapay zeka algoritmaları</strong> kullanılarak genel fitness prensipleri doğrultusunda hazırlanmaktadır. Bireysel sağlık durumunuzu, tıbbi geçmişinizi veya özel ihtiyaçlarınızı dikkate almaz.</p>
+        <h3>Kullanıcı Sorumluluğu</h3>
+        <p>Herhangi bir egzersiz veya diyet programına başlamadan önce <strong>bir doktor veya uzman diyetisyenle görüşmenizi</strong> öneririz. Uygulanan programdan doğacak her türlü sonuç kullanıcının kendi sorumluluğundadır.</p>
+        <h3>Sağlık Uyarısı</h3>
+        <p>Kronik hastalığınız, yaralanmanız veya sağlık probleminiz varsa bu uygulamayı kullanmadan önce sağlık uzmanınıza danışın. Egzersiz sırasında ağrı veya rahatsızlık hissederseniz hemen durdurun.</p>
+        <p><strong>Astrokuzey ve geliştiricileri, bu uygulama kullanımından kaynaklanabilecek herhangi bir zarar, kayıp veya sağlık sorunlarından sorumlu tutulamaz.</strong></p>
+      </div>
+      <button class="modal-cancel" style="margin-top:16px" onclick="closeLegal()">Anladım</button>`,
+    terms:`<div class="modal-title">📋 Kullanım Koşulları</div>
+      <div class="legal-content">
+        <h3>Kabul</h3>
+        <p>Bu uygulamayı kullanarak aşağıdaki koşulları kabul etmiş sayılırsınız.</p>
+        <h3>Kullanım Amacı</h3>
+        <p>Astrokuzey yalnızca <strong>kişisel, ticari olmayan</strong> amaçlarla kullanılabilir. Uygulama içeriğinin izinsiz kopyalanması, dağıtılması veya ticari amaçlarla kullanılması yasaktır.</p>
+        <h3>Yapay Zeka Kullanımı</h3>
+        <p>Programlar yapay zeka ile oluşturulur. <strong>Sonuçların doğruluğu garanti edilmez.</strong> Kullanıcı, oluşturulan programları kendi takdirine ve uzman görüşüne göre değerlendirmelidir.</p>
+        <h3>Veri Gizliliği</h3>
+        <p>Girdiğiniz boy, kilo, yaş gibi veriler <strong>yalnızca cihazınızda saklanır</strong> (localStorage). Sunucuya gönderilmez, üçüncü taraflarla paylaşılmaz.</p>
+        <h3>Değişiklikler</h3>
+        <p>Bu koşullar önceden bildirim yapılmaksızın güncellenebilir. Uygulamayı kullanmaya devam etmek güncel koşulları kabul etmek anlamına gelir.</p>
+        <h3>Sorumluluk Sınırı</h3>
+        <p>Uygulama "olduğu gibi" sunulmaktadır. Geliştiriciler, kullanımdan doğabilecek doğrudan veya dolaylı zararlardan sorumlu değildir.</p>
+      </div>
+      <button class="modal-cancel" style="margin-top:16px" onclick="closeLegal()">Anladım</button>`,
+    privacy:`<div class="modal-title">🔒 Gizlilik Politikası</div>
+      <div class="legal-content">
+        <h3>Toplanan Veriler</h3>
+        <p>Astrokuzey yalnızca sizin girdiğiniz verileri (boy, kilo, yaş, hedef vb.) işler. Bu veriler <strong>cihazınızda localStorage'da saklanır.</strong></p>
+        <h3>Veri Paylaşımı</h3>
+        <p>Verileriniz hiçbir sunucuya gönderilmez, üçüncü taraflarla paylaşılmaz, reklam amacıyla kullanılmaz.</p>
+        <h3>Veri Silme</h3>
+        <p>Ayarlar menüsündeki "Tamamen Sıfırla" butonu ile tüm verilerinizi istediğiniz zaman silebilirsiniz. Tarayıcı önbelleğini temizlemek de tüm verileri siler.</p>
+        <h3>Çerezler</h3>
+        <p>Bu uygulama çerez (cookie) kullanmaz. Yalnızca localStorage kullanılır.</p>
+      </div>
+      <button class="modal-cancel" style="margin-top:16px" onclick="closeLegal()">Anladım</button>`
+  };
+  document.getElementById('legalContent').innerHTML=texts[type]||texts.disclaimer;
+  document.getElementById('legalModal').classList.add('open');
+}
+function closeLegal(){
+  document.getElementById('legalModal').classList.remove('open');
+}
+
+// ═══════════════════════════════════════════════
+// SORULAR
+// ═══════════════════════════════════════════════
+const STEPS=[
+  {id:'name',type:'text',q:'Adın ne?',hint:'Sana nasıl hitap edeyim?',
+    fields:[{id:'name',label:'Adın',placeholder:'Örn: Kuzey',inputmode:'text'}]},
+  {id:'body',type:'text',q:'Boy ve kilonu gir',
+    hint:'Gerçek değerleri gir — kalori hesabı bunlara göre yapılır.',
+    fields:[{id:'height',label:'Boy (cm)',placeholder:'175',inputmode:'decimal',min:100,max:250},
+            {id:'weight',label:'Mevcut Kilo (kg)',placeholder:'75',inputmode:'decimal',min:30,max:300}]},
+  {id:'age',type:'text',q:'Kaç yaşındasın?',hint:'Metabolizma hızı yaşa göre değişir.',
+    fields:[{id:'age',label:'Yaş',placeholder:'25',inputmode:'numeric',min:13,max:100}]},
+  {id:'gender',type:'single',q:'Cinsiyet',hint:'Kalori hesabı için gerekli.',
+    opts:[{v:'male',label:'Erkek'},{v:'female',label:'Kadın'}]},
+  {id:'goal',type:'single',q:'Hedefin ne?',
+    hint:'Bu seçim günlük kalori miktarını ve antrenman odağını belirler.',
+    opts:[
+      {v:'bulk',label:'💪 Kas & Hacim Kazan',sub:'Kas yaparken az yağ — temiz bulk (+350 kcal)'},
+      {v:'cut',label:'🔥 Yağ Yak, Kas Koru',sub:'Kalorisi kısılmış, protein yüksek (−450 kcal)'},
+      {v:'gain_weight',label:'⬆️ Kilo Al',sub:'Genel kilo artışı — +500 kcal fazla'},
+      {v:'lose_weight',label:'⬇️ Kilo Ver',sub:'Hızlı kilo kaybı — −600 kcal açık'},
+      {v:'recomp',label:'⚖️ Yağ Yak & Kas Yap',sub:'Aynı anda — bakım kalorisi, sabır gerektirir'},
+      {v:'maintain',label:'✅ Formda Kal',sub:'Mevcut kilonu koru, fit olmaya devam et'}
+    ],
+    showTargetWeight:true},
+  {id:'level',type:'single',q:'Spor geçmişin nasıl?',
+    hint:'Hareket seçimi ve set/tekrar sayıları buna göre ayarlanır.',
+    opts:[
+      {v:'beginner',label:'Yeni Başlıyorum',sub:'0–6 ay — temel hareketleri öğreniyorum'},
+      {v:'intermediate',label:'Orta Seviye',sub:'6 ay – 2 yıl — temelleri biliyorum'},
+      {v:'advanced',label:'İleri Seviye',sub:'2+ yıl — compound hareketlere hakimim'}
+    ]},
+  {id:'intensity',type:'single',q:'Antrenmanın ne kadar sürsün?',
+    hint:'Günde kaç egzersiz yapacağını belirler.',
+    opts:[
+      {v:'light',label:'Kısa & Odaklı',sub:'~4 hareket, 30-40 dk — zaman azsa ideal'},
+      {v:'medium',label:'Dengeli',sub:'~6 hareket, 45-60 dk — çoğu kişi için önerilen'},
+      {v:'heavy',label:'Kapsamlı',sub:'~8 hareket, 60-75 dk — tam antrenman hacmi'}
+    ]},
+  {id:'days',type:'single',q:'Haftada kaç gün antrenman?',
+    hint:'Program bölünme yapısı (split) buna göre belirlenir.',
+    opts:[
+      {v:'2',label:'2 Gün',sub:'Full body — az gün, tam etki'},
+      {v:'3',label:'3 Gün',sub:'Push / Pull / Legs — en popüler split'},
+      {v:'4',label:'4 Gün',sub:'Upper / Lower — dengeli ve etkili'},
+      {v:'5',label:'5 Gün',sub:'Kas grubu split — ileri seviye'}
+    ]},
+  {id:'equipment',type:'single',q:'Ekipman durumun?',
+    hint:'Hareketler buna göre seçilir.',
+    opts:[
+      {v:'gym',label:'Tam Donanımlı Spor Salonu',sub:'Kablo, barbell, makine, dumbbell — hepsi var'},
+      {v:'dumbbells',label:'Evde Dumbbell',sub:'Serbest ağırlıklar — ev antrenmanı'},
+      {v:'none',label:'Ekipman Yok',sub:'Vücut ağırlığı — her yerde yapılır'}
+    ]},
+  {id:'meals',type:'single',q:'Günde kaç öğün yiyebilirsin?',
+    hint:'Kalori ve makrolar öğün sayısına göre bölünür.',
+    opts:[{v:'3',label:'3 Öğün'},{v:'4',label:'4 Öğün'},{v:'5',label:'5 Öğün'}]},
+  {id:'cardio',type:'single',q:'Kardiyo yapmak istiyor musun?',
+    hint:'İstersen programına kardiyo günleri eklenir.',
+    opts:[
+      {v:'run',label:'🏃 Koşu',sub:'Haftada 2 gün, 30-40 dk orta tempo'},
+      {v:'hiit',label:'⚡ HIIT',sub:'Haftada 2 gün, 20-25 dk — en hızlı yağ yakımı'},
+      {v:'walk',label:'🚶 Yürüyüş',sub:'Haftada 3 gün, 40-50 dk tempolu'},
+      {v:'bike',label:'🚴 Bisiklet / Spinning',sub:'Haftada 2-3 gün, 30-45 dk'},
+      {v:'swim',label:'🏊 Yüzme',sub:'Haftada 2 gün, 30-40 dk'},
+      {v:'none',label:'Hayır, sadece ağırlık',sub:'Kardiyo eklenmez'}
+    ]}
+];
+
+// ═══════════════════════════════════════════════
+// EGZERSİZ VERİTABANI
+// ═══════════════════════════════════════════════
+const DB={
+  push:{
+    chest:{
+      gym:[
+        {name:'Incline Dumbbell Press',sets:'4×8-10',note:'Üst göğüs için en kritik hareket. 30-45° açı. Yavaş indir, patlat.',muscles:[{n:'Üst Göğüs',p:70,primary:true},{n:'Ön Omuz',p:20,primary:false},{n:'Triceps',p:10,primary:false}],best:true},
+        {name:'Cable Chest Fly',sets:'3×12-15',note:'Göğüs izolasyonu. Gerilim tüm hareket boyunca sabit.',muscles:[{n:'Göğüs',p:85,primary:true},{n:'Ön Omuz',p:10,primary:false},{n:'Biceps',p:5,primary:false}],best:true},
+        {name:'Flat Barbell Bench Press',sets:'4×6-8',note:'Göğüs genel hacmi ve güç. Skapulayı sık.',muscles:[{n:'Göğüs',p:65,primary:true},{n:'Ön Omuz',p:20,primary:false},{n:'Triceps',p:15,primary:false}]},
+        {name:'Decline Dumbbell Press',sets:'3×10-12',note:'Alt göğüs dolgunluğu. 20-30° aşağı açı.',muscles:[{n:'Alt Göğüs',p:70,primary:true},{n:'Triceps',p:20,primary:false},{n:'Ön Omuz',p:10,primary:false}]},
+        {name:'Chest Dip',sets:'3×10-12',note:'Öne eğil. Alt göğüs + triceps.',muscles:[{n:'Alt Göğüs',p:55,primary:true},{n:'Triceps',p:35,primary:false},{n:'Ön Omuz',p:10,primary:false}]},
+        {name:'Push-Up',sets:'3×max',note:'En temel hareket. Tam in, tam çık. Yeni başlayanlar için mükemmel.',muscles:[{n:'Göğüs',p:60,primary:true},{n:'Triceps',p:25,primary:false},{n:'Ön Omuz',p:15,primary:false}]},
+        {name:'Pec Deck (Butterfly)',sets:'3×12-15',note:'Makine göğüs fly. Omuz problemi olanlara barbell'den daha güvenli.',muscles:[{n:'Göğüs',p:85,primary:true},{n:'Ön Omuz',p:10,primary:false},{n:'Biceps',p:5,primary:false}]},
+      ],
+      dumbbells:[
+        {name:'Incline Dumbbell Press',sets:'4×8-10',note:'Üst göğüs için. 30-45° açı.',muscles:[{n:'Üst Göğüs',p:70,primary:true},{n:'Ön Omuz',p:20,primary:false},{n:'Triceps',p:10,primary:false}],best:true},
+        {name:'Dumbbell Fly',sets:'3×12-15',note:'Göğüs izolasyonu. Hafif kilo, tam aç.',muscles:[{n:'Göğüs',p:85,primary:true},{n:'Ön Omuz',p:10,primary:false},{n:'Biceps',p:5,primary:false}],best:true},
+        {name:'Flat Dumbbell Press',sets:'3×10-12',note:'Göğüs genel hacmi.',muscles:[{n:'Göğüs',p:65,primary:true},{n:'Ön Omuz',p:20,primary:false},{n:'Triceps',p:15,primary:false}]},
+        {name:'Push-Up (Ağırlıklı)',sets:'3×max',note:'Sırta plaka koy veya yavaş yap.',muscles:[{n:'Göğüs',p:60,primary:true},{n:'Triceps',p:25,primary:false},{n:'Ön Omuz',p:15,primary:false}]},
+      ],
+      none:[
+        {name:'Wide Push-Up',sets:'4×max',note:'El açıklığı geniş — göğüs odaklı.',muscles:[{n:'Göğüs',p:65,primary:true},{n:'Triceps',p:20,primary:false},{n:'Ön Omuz',p:15,primary:false}],best:true},
+        {name:'Decline Push-Up',sets:'3×12',note:'Ayaklar yüksekte — üst göğüs.',muscles:[{n:'Üst Göğüs',p:70,primary:true},{n:'Ön Omuz',p:20,primary:false},{n:'Triceps',p:10,primary:false}]},
+        {name:'Diamond Push-Up',sets:'3×max',note:'Eller yakın — iç göğüs ve triceps.',muscles:[{n:'İç Göğüs',p:45,primary:true},{n:'Triceps',p:45,primary:true},{n:'Ön Omuz',p:10,primary:false}]},
+        {name:'Pike Push-Up',sets:'3×12',note:'Kalçaları yukarı — üst göğüs ve omuz.',muscles:[{n:'Üst Göğüs',p:40,primary:true},{n:'Ön Omuz',p:50,primary:true},{n:'Triceps',p:10,primary:false}]},
+      ]
+    },
+    shoulder:{
+      gym:[
+        {name:'Seated Dumbbell Press',sets:'4×10-12',note:'Her omuz bağımsız. Asimetri düzelir.',muscles:[{n:'Orta Omuz',p:55,primary:true},{n:'Ön Omuz',p:30,primary:false},{n:'Triceps',p:15,primary:false}],best:true},
+        {name:'Cable Lateral Raise',sets:'3×15-20',note:'Yan omuz izolasyonu. Gerilim sabit.',muscles:[{n:'Lateral Omuz',p:85,primary:true},{n:'Trapez',p:10,primary:false},{n:'Ön Omuz',p:5,primary:false}],best:true},
+        {name:'Arnold Press',sets:'3×10-12',note:'Tüm omuz başlarını çalıştırır.',muscles:[{n:'Ön Omuz',p:40,primary:true},{n:'Lateral Omuz',p:40,primary:true},{n:'Triceps',p:20,primary:false}]},
+        {name:'Dumbbell Lateral Raise',sets:'3×15',note:'Hafif kilo, form önce.',muscles:[{n:'Lateral Omuz',p:80,primary:true},{n:'Trapez',p:15,primary:false},{n:'Ön Omuz',p:5,primary:false}]},
+      ],
+      dumbbells:[
+        {name:'Seated Dumbbell Press',sets:'4×10-12',note:'Oturarak yap, sırta yaslan.',muscles:[{n:'Orta Omuz',p:55,primary:true},{n:'Ön Omuz',p:30,primary:false},{n:'Triceps',p:15,primary:false}],best:true},
+        {name:'Dumbbell Lateral Raise',sets:'3×15',note:'Hafif kilo, form önce.',muscles:[{n:'Lateral Omuz',p:80,primary:true},{n:'Trapez',p:15,primary:false},{n:'Ön Omuz',p:5,primary:false}],best:true},
+        {name:'Arnold Press',sets:'3×10',note:'Avuçlar sana dönük başla, press ederken döndür.',muscles:[{n:'Ön Omuz',p:40,primary:true},{n:'Lateral Omuz',p:40,primary:true},{n:'Triceps',p:20,primary:false}]},
+        {name:'Dumbbell Front Raise',sets:'3×12',note:'Ön omuz. Salınma yok.',muscles:[{n:'Ön Omuz',p:80,primary:true},{n:'Üst Göğüs',p:15,primary:false},{n:'Lateral Omuz',p:5,primary:false}]},
+      ],
+      none:[
+        {name:'Pike Push-Up',sets:'4×12',note:'Kalçaları yüksek tut.',muscles:[{n:'Ön Omuz',p:50,primary:true},{n:'Lateral Omuz',p:30,primary:false},{n:'Triceps',p:20,primary:false}],best:true},
+        {name:'Wall Handstand Hold',sets:'3×20sn',note:'Duvara karşı amut. Omuz stabilitesi.',muscles:[{n:'Ön Omuz',p:40,primary:true},{n:'Lateral Omuz',p:40,primary:true},{n:'Core',p:20,primary:false}]},
+        {name:'Arm Circles',sets:'3×30',note:'Küçükten büyüğe. Omuz sağlığı.',muscles:[{n:'Omuz',p:70,primary:true},{n:'Sırt',p:30,primary:false}]},
+      ]
+    },
+    triceps:{
+      gym:[
+        {name:'Overhead Cable Extension',sets:'3×10-12',note:'Long head tam gerilimde. Dirsekler sabit.',muscles:[{n:'Triceps Long Head',p:70,primary:true},{n:'Triceps Lateral',p:30,primary:false}],best:true},
+        {name:'Triceps Pushdown',sets:'3×12-15',note:'Tam uzat, 1sn tut. Dirsekler vücuda bitişik.',muscles:[{n:'Triceps Lateral',p:60,primary:true},{n:'Triceps Long Head',p:40,primary:false}]},
+        {name:'Skull Crusher',sets:'3×10',note:'Yavaş indir, dirsekler sabit.',muscles:[{n:'Triceps Long Head',p:65,primary:true},{n:'Triceps Lateral',p:35,primary:false}]},
+        {name:'Dips (Triceps)',sets:'3×10-12',note:'Gövde dik tut.',muscles:[{n:'Triceps',p:60,primary:true},{n:'Alt Göğüs',p:30,primary:false},{n:'Ön Omuz',p:10,primary:false}]},
+      ],
+      dumbbells:[
+        {name:'Overhead DB Extension',sets:'3×12',note:'Tek dumbbell çift elle. Dirsekler sabit.',muscles:[{n:'Triceps Long Head',p:70,primary:true},{n:'Triceps Lateral',p:30,primary:false}],best:true},
+        {name:'Dumbbell Kickback',sets:'3×12-15',note:'Tam uzat, 1sn tut.',muscles:[{n:'Triceps Lateral',p:70,primary:true},{n:'Triceps Long Head',p:30,primary:false}]},
+        {name:'Lying DB Extension',sets:'3×10',note:'Sırt üstü yat, alnına indir.',muscles:[{n:'Triceps Long Head',p:65,primary:true},{n:'Triceps Lateral',p:35,primary:false}]},
+      ],
+      none:[
+        {name:'Diamond Push-Up',sets:'4×max',note:'Eller yakın, triceps izole.',muscles:[{n:'Triceps',p:55,primary:true},{n:'İç Göğüs',p:35,primary:false},{n:'Ön Omuz',p:10,primary:false}],best:true},
+        {name:'Bench Dip',sets:'3×15',note:'Sandalye kullan. Dirsekler yakın.',muscles:[{n:'Triceps',p:65,primary:true},{n:'Ön Omuz',p:25,primary:false},{n:'Göğüs',p:10,primary:false}]},
+        {name:'Pike Push-Up (Dar)',sets:'3×12',note:'El açıklığı dar — triceps devreye girer.',muscles:[{n:'Triceps',p:50,primary:true},{n:'Ön Omuz',p:40,primary:false},{n:'Göğüs',p:10,primary:false}]},
+      ]
+    }
+  },
+  pull:{
+    back:{
+      gym:[
+        {name:'Wide Grip Lat Pulldown',sets:'4×10-12',note:'Geniş kanat = V-taper. Sırtla çek, kollarla değil.',muscles:[{n:'Lat (Geniş Sırt)',p:70,primary:true},{n:'Biceps',p:20,primary:false},{n:'Arka Omuz',p:10,primary:false}],best:true},
+        {name:'Seated Cable Row',sets:'3×10-12',note:'Sırt kalınlığı. Dirsekleri yanına çek.',muscles:[{n:'Orta Sırt',p:65,primary:true},{n:'Lat (Geniş Sırt)',p:20,primary:false},{n:'Biceps',p:15,primary:false}],best:true},
+        {name:'Barbell Row',sets:'3×8-10',note:'Sırt güç hareketi. 45° öne eğil.',muscles:[{n:'Orta Sırt',p:55,primary:true},{n:'Lat (Geniş Sırt)',p:25,primary:false},{n:'Biceps',p:20,primary:false}]},
+        {name:'Straight Arm Pulldown',sets:'3×15',note:'Kollar düz — lat izolasyonu.',muscles:[{n:'Lat (Geniş Sırt)',p:80,primary:true},{n:'Arka Omuz',p:15,primary:false},{n:'Core',p:5,primary:false}]},
+        {name:'Single Arm Cable Row',sets:'3×10',note:'Her kol bağımsız — asimetriyi düzeltir.',muscles:[{n:'Orta Sırt',p:60,primary:true},{n:'Lat (Geniş Sırt)',p:25,primary:false},{n:'Biceps',p:15,primary:false}]},
+      ],
+      dumbbells:[
+        {name:'Single Arm DB Row',sets:'4×10-12',note:'Sırt düz, kürek kemiğini sıkıştır.',muscles:[{n:'Lat (Geniş Sırt)',p:55,primary:true},{n:'Orta Sırt',p:30,primary:false},{n:'Biceps',p:15,primary:false}],best:true},
+        {name:'Bent Over DB Row',sets:'3×10',note:'İki kol aynı anda. Öne eğil.',muscles:[{n:'Orta Sırt',p:55,primary:true},{n:'Lat (Geniş Sırt)',p:25,primary:false},{n:'Biceps',p:20,primary:false}]},
+        {name:'Dumbbell Pullover',sets:'3×12',note:'Sırt üstü yat. Lat gerilimi.',muscles:[{n:'Lat (Geniş Sırt)',p:65,primary:true},{n:'Göğüs',p:25,primary:false},{n:'Core',p:10,primary:false}]},
+        {name:'Renegade Row',sets:'3×8',note:'Plank pozisyonunda row. Core + sırt.',muscles:[{n:'Orta Sırt',p:50,primary:true},{n:'Core',p:30,primary:false},{n:'Biceps',p:20,primary:false}]},
+      ],
+      none:[
+        {name:'Pull-Up',sets:'4×max',note:'En iyi sırt hareketi. Tam sarksın, tam çıksın.',muscles:[{n:'Lat (Geniş Sırt)',p:65,primary:true},{n:'Biceps',p:25,primary:false},{n:'Arka Omuz',p:10,primary:false}],best:true},
+        {name:'Chin-Up',sets:'3×max',note:'Avuç içi sana dönük — sırt + biceps.',muscles:[{n:'Lat (Geniş Sırt)',p:55,primary:true},{n:'Biceps',p:35,primary:false},{n:'Arka Omuz',p:10,primary:false}]},
+        {name:'Inverted Row',sets:'3×12',note:'Masa altına gir, göğsü değdir.',muscles:[{n:'Orta Sırt',p:60,primary:true},{n:'Biceps',p:25,primary:false},{n:'Arka Omuz',p:15,primary:false}]},
+      ]
+    },
+    rear_delt:{
+      gym:[
+        {name:'Face Pull',sets:'3×15-20',note:'Arka omuz + dış rotasyon + postür. Üç işlevi var.',muscles:[{n:'Arka Omuz',p:55,primary:true},{n:'Dış Rotator',p:30,primary:false},{n:'Trapez',p:15,primary:false}],best:true},
+        {name:'Reverse Pec Deck',sets:'3×15',note:'Arka omuz izolasyonu.',muscles:[{n:'Arka Omuz',p:75,primary:true},{n:'Trapez',p:15,primary:false},{n:'Sırt',p:10,primary:false}]},
+        {name:'Cable Rear Delt Fly',sets:'3×15',note:'Çapraz kablo. Her iki taraf.',muscles:[{n:'Arka Omuz',p:70,primary:true},{n:'Trapez',p:20,primary:false},{n:'Sırt',p:10,primary:false}]},
+      ],
+      dumbbells:[
+        {name:'Incline Rear Delt Fly',sets:'3×15',note:'Bench göğüs üstü uzan, yana aç.',muscles:[{n:'Arka Omuz',p:75,primary:true},{n:'Trapez',p:15,primary:false},{n:'Sırt',p:10,primary:false}],best:true},
+        {name:'Bent Over Lateral Raise',sets:'3×15',note:'Öne eğil, yana aç.',muscles:[{n:'Arka Omuz',p:70,primary:true},{n:'Trapez',p:20,primary:false},{n:'Sırt',p:10,primary:false}]},
+        {name:'Lying Rear Delt Fly',sets:'3×15',note:'Yere uzanarak.',muscles:[{n:'Arka Omuz',p:80,primary:true},{n:'Trapez',p:15,primary:false},{n:'Sırt',p:5,primary:false}]},
+      ],
+      none:[
+        {name:'YTW Exercise',sets:'3×12',note:'Yüzüstü yat. Y-T-W şekillerini sırayla yap.',muscles:[{n:'Arka Omuz',p:50,primary:true},{n:'Trapez',p:30,primary:false},{n:'Rhomboid',p:20,primary:false}],best:true},
+        {name:'Band Pull-Apart',sets:'4×20',note:'Havlu veya elastik bant. Arka omuz.',muscles:[{n:'Arka Omuz',p:65,primary:true},{n:'Trapez',p:25,primary:false},{n:'Dış Rotator',p:10,primary:false}]},
+      ]
+    },
+    biceps:{
+      gym:[
+        {name:'Barbell Curl',sets:'3×10-12',note:'Pazı ana güç hareketi. Sallanma yok.',muscles:[{n:'Biceps',p:75,primary:true},{n:'Brachialis',p:20,primary:false},{n:'Ön Kol',p:5,primary:false}],best:true},
+        {name:'Hammer Curl',sets:'3×10-12',note:'Kolu kalın gösteren yan kas. Nötr tutuş.',muscles:[{n:'Brachialis',p:55,primary:true},{n:'Biceps',p:35,primary:false},{n:'Ön Kol',p:10,primary:false}],best:true},
+        {name:'Dumbbell Supinating Curl',sets:'3×12',note:'Tepede bileği döndür — pazı tepesi.',muscles:[{n:'Biceps',p:80,primary:true},{n:'Brachialis',p:15,primary:false},{n:'Ön Kol',p:5,primary:false}]},
+        {name:'Incline DB Curl',sets:'3×12',note:'Long head tam gerilimde.',muscles:[{n:'Biceps Long Head',p:75,primary:true},{n:'Brachialis',p:25,primary:false}]},
+        {name:'Cable Curl',sets:'2×15',note:'Tepede gerilim devam eder.',muscles:[{n:'Biceps',p:80,primary:true},{n:'Brachialis',p:15,primary:false},{n:'Ön Kol',p:5,primary:false}]},
+      ],
+      dumbbells:[
+        {name:'Dumbbell Supinating Curl',sets:'3×12',note:'Tam esnet, tepede döndür.',muscles:[{n:'Biceps',p:80,primary:true},{n:'Brachialis',p:15,primary:false},{n:'Ön Kol',p:5,primary:false}],best:true},
+        {name:'Hammer Curl',sets:'3×10-12',note:'Nötr tutuş. Kol kalınlığı.',muscles:[{n:'Brachialis',p:55,primary:true},{n:'Biceps',p:35,primary:false},{n:'Ön Kol',p:10,primary:false}],best:true},
+        {name:'Incline DB Curl',sets:'3×12',note:'Sandalyeye yaslan, kollar sarkık.',muscles:[{n:'Biceps Long Head',p:75,primary:true},{n:'Brachialis',p:25,primary:false}]},
+        {name:'Concentration Curl',sets:'3×12',note:'Dirsek dize dayan. Pazı tepesi.',muscles:[{n:'Biceps',p:85,primary:true},{n:'Brachialis',p:15,primary:false}]},
+      ],
+      none:[
+        {name:'Chin-Up',sets:'4×max',note:'Avuç içi sana dönük.',muscles:[{n:'Biceps',p:40,primary:true},{n:'Lat (Geniş Sırt)',p:50,primary:true},{n:'Arka Omuz',p:10,primary:false}],best:true},
+        {name:'Towel Curl',sets:'3×12',note:'Ayağında havlu, avuç içi yukarı.',muscles:[{n:'Biceps',p:75,primary:true},{n:'Brachialis',p:20,primary:false},{n:'Ön Kol',p:5,primary:false}]},
+      ]
+    }
+  },
+  legs:{
+    quad:{
+      gym:[
+        {name:'Leg Press',sets:'4×10-12',note:'Tam açıl (90°+), patlat.',muscles:[{n:'Quadriceps',p:65,primary:true},{n:'Glute',p:25,primary:false},{n:'Hamstring',p:10,primary:false}],best:true},
+        {name:'Goblet Squat',sets:'3×12',note:'Dumbbell göğse yakın. Derin çök.',muscles:[{n:'Quadriceps',p:55,primary:true},{n:'Glute',p:30,primary:false},{n:'Core',p:15,primary:false}]},
+        {name:'Hack Squat',sets:'3×10',note:'Makine squat. Quad izolasyonu.',muscles:[{n:'Quadriceps',p:70,primary:true},{n:'Glute',p:20,primary:false},{n:'Hamstring',p:10,primary:false}]},
+        {name:'Leg Extension',sets:'3×15',note:'Quad izolasyonu. Tepede 1sn tut.',muscles:[{n:'Quadriceps',p:95,primary:true},{n:'Diz Çevresi',p:5,primary:false}]},
+        {name:'Walking Lunge',sets:'3×10',note:'Kuvvet + denge. Adım geniş.',muscles:[{n:'Quadriceps',p:50,primary:true},{n:'Glute',p:35,primary:false},{n:'Hamstring',p:15,primary:false}]},
+      ],
+      dumbbells:[
+        {name:'Goblet Squat',sets:'4×12',note:'Dumbbell göğse yakın. Tam çök.',muscles:[{n:'Quadriceps',p:55,primary:true},{n:'Glute',p:30,primary:false},{n:'Core',p:15,primary:false}],best:true},
+        {name:'Bulgarian Split Squat',sets:'3×10',note:'Arka ayak yüksekte. Çok etkili.',muscles:[{n:'Quadriceps',p:50,primary:true},{n:'Glute',p:40,primary:false},{n:'Hamstring',p:10,primary:false}]},
+        {name:'Dumbbell Lunge',sets:'3×10',note:'Diz yere değmeden dur.',muscles:[{n:'Quadriceps',p:50,primary:true},{n:'Glute',p:35,primary:false},{n:'Hamstring',p:15,primary:false}]},
+        {name:'Step-Up',sets:'3×12',note:'Sağlam yüksek yüzeye adım at.',muscles:[{n:'Quadriceps',p:50,primary:true},{n:'Glute',p:40,primary:false},{n:'Hamstring',p:10,primary:false}]},
+      ],
+      none:[
+        {name:'Squat',sets:'4×20',note:'Tam çök. Diz parmak ucunu geçsin.',muscles:[{n:'Quadriceps',p:55,primary:true},{n:'Glute',p:30,primary:false},{n:'Core',p:15,primary:false}],best:true},
+        {name:'Bulgarian Split Squat',sets:'3×12',note:'Arka ayak yüksekte.',muscles:[{n:'Quadriceps',p:50,primary:true},{n:'Glute',p:40,primary:false},{n:'Hamstring',p:10,primary:false}]},
+        {name:'Jump Squat',sets:'3×15',note:'Patlayıcı güç. Tam çök, patlat.',muscles:[{n:'Quadriceps',p:50,primary:true},{n:'Glute',p:30,primary:false},{n:'Kardiyo',p:20,primary:false}]},
+        {name:'Wall Sit',sets:'3×45sn',note:'Duvara dayan, 90° otur.',muscles:[{n:'Quadriceps',p:90,primary:true},{n:'Glute',p:10,primary:false}]},
+        {name:'Reverse Lunge',sets:'3×12',note:'Öne değil geriye adım at — diz üzerindeki baskı daha az.',muscles:[{n:'Quadriceps',p:50,primary:true},{n:'Glute',p:35,primary:false},{n:'Hamstring',p:15,primary:false}]},
+        {name:'Step Touch',sets:'3×20sn',note:'Yeni başlayanlar için. Yan adımlarla ısın ve alt vücut aktive et.',muscles:[{n:'Quadriceps',p:40,primary:true},{n:'Glute',p:40,primary:false},{n:'Kardiyo',p:20,primary:false}]},
+      ]
+    },
+    hamstring:{
+      gym:[
+        {name:'Romanian Deadlift',sets:'3×10',note:'Sırt düz, kalçayı geriye it.',muscles:[{n:'Hamstring',p:60,primary:true},{n:'Glute',p:30,primary:false},{n:'Alt Sırt',p:10,primary:false}],best:true},
+        {name:'Leg Curl',sets:'3×12',note:'Yavaş indir (3sn), tepede 1sn tut.',muscles:[{n:'Hamstring',p:90,primary:true},{n:'Baldır',p:10,primary:false}],best:true},
+        {name:'Seated Leg Curl',sets:'3×12',note:'Farklı açı — hamstring tam gerilimde.',muscles:[{n:'Hamstring',p:80,primary:true},{n:'Baldır',p:20,primary:false}]},
+        {name:'Good Morning',sets:'3×12',note:'Esneklik + güç. Hafif kilo.',muscles:[{n:'Hamstring',p:55,primary:true},{n:'Alt Sırt',p:30,primary:false},{n:'Glute',p:15,primary:false}]},
+      ],
+      dumbbells:[
+        {name:'Romanian Deadlift (DB)',sets:'3×10',note:'Sırt düz, dumbbellları bacak boyunca indir.',muscles:[{n:'Hamstring',p:60,primary:true},{n:'Glute',p:30,primary:false},{n:'Alt Sırt',p:10,primary:false}],best:true},
+        {name:'Nordic Curl',sets:'3×6-8',note:'Ayaklar sabit, gövde öne iner. Çok etkili.',muscles:[{n:'Hamstring',p:85,primary:true},{n:'Baldır',p:10,primary:false},{n:'Glute',p:5,primary:false}]},
+        {name:'Single Leg RDL',sets:'3×10',note:'Denge + hamstring + glute.',muscles:[{n:'Hamstring',p:55,primary:true},{n:'Glute',p:35,primary:false},{n:'Core',p:10,primary:false}]},
+        {name:'Glute Bridge (Ağırlıklı)',sets:'4×15',note:'Kalça üstüne dumbbell. Tepede 2sn.',muscles:[{n:'Glute',p:65,primary:true},{n:'Hamstring',p:30,primary:false},{n:'Core',p:5,primary:false}]},
+      ],
+      none:[
+        {name:'Glute Bridge',sets:'4×20',note:'Tepede 2sn sıkıştır.',muscles:[{n:'Glute',p:65,primary:true},{n:'Hamstring',p:30,primary:false},{n:'Core',p:5,primary:false}],best:true},
+        {name:'Nordic Curl',sets:'3×6',note:'Ayaklar sabit.',muscles:[{n:'Hamstring',p:85,primary:true},{n:'Baldır',p:10,primary:false},{n:'Glute',p:5,primary:false}]},
+        {name:'Single Leg Glute Bridge',sets:'3×15',note:'Tek bacak — daha yoğun.',muscles:[{n:'Glute',p:55,primary:true},{n:'Hamstring',p:40,primary:false},{n:'Core',p:5,primary:false}]},
+        {name:'Donkey Kick',sets:'3×20',note:'Dörtte pozisyon, bacağı geriye fırlat.',muscles:[{n:'Glute',p:70,primary:true},{n:'Hamstring',p:25,primary:false},{n:'Core',p:5,primary:false}]},
+      ]
+    },
+    calf:{
+      gym:[
+        {name:'Standing Calf Raise',sets:'4×20',note:'Tam esnet, parmak ucunda 1sn tut.',muscles:[{n:'Gastrocnemius',p:70,primary:true},{n:'Soleus',p:30,primary:false}],best:true},
+        {name:'Seated Calf Raise',sets:'3×20',note:'Soleus kasını hedefler.',muscles:[{n:'Soleus',p:70,primary:true},{n:'Gastrocnemius',p:30,primary:false}]},
+        {name:'Single Leg Calf Raise',sets:'3×15',note:'Merdiven kenarında tam esnet.',muscles:[{n:'Gastrocnemius',p:70,primary:true},{n:'Soleus',p:30,primary:false}]},
+      ],
+      dumbbells:[
+        {name:'Dumbbell Calf Raise',sets:'4×20',note:'Merdiven kenarında tam esnet.',muscles:[{n:'Gastrocnemius',p:70,primary:true},{n:'Soleus',p:30,primary:false}],best:true},
+        {name:'Single Leg Calf Raise',sets:'3×20',note:'Tek elle duvara tutun.',muscles:[{n:'Gastrocnemius',p:75,primary:true},{n:'Soleus',p:25,primary:false}]},
+      ],
+      none:[
+        {name:'Bodyweight Calf Raise',sets:'4×30',note:'Merdiven kenarında. Kontrollü esnet.',muscles:[{n:'Gastrocnemius',p:70,primary:true},{n:'Soleus',p:30,primary:false}],best:true},
+        {name:'Jump Rope',sets:'3×1dk',note:'İp atlamak — baldır + kardiyo.',muscles:[{n:'Gastrocnemius',p:60,primary:true},{n:'Soleus',p:25,primary:false},{n:'Kardiyo',p:15,primary:false}]},
+      ]
+    }
+  },
+  core:{
+    gym:[
+      {name:'Cable Crunch',sets:'3×15',note:'Ağırlık eklenebilir karın hareketi.',muscles:[{n:'Üst Karın',p:70,primary:true},{n:'Oblique',p:20,primary:false},{n:'Hip Flexor',p:10,primary:false}],best:true},
+      {name:'Hanging Leg Raise',sets:'3×12',note:'Alt karın. Yavaş indir, sallanma yok.',muscles:[{n:'Alt Karın',p:65,primary:true},{n:'Hip Flexor',p:25,primary:false},{n:'Oblique',p:10,primary:false}],best:true},
+      {name:'Ab Wheel Rollout',sets:'3×10',note:'Tüm core yüklenir. Sırt düz.',muscles:[{n:'Core (genel)',p:60,primary:true},{n:'Lat (Geniş Sırt)',p:25,primary:false},{n:'Omuz',p:15,primary:false}]},
+      {name:'Plank (Ağırlıklı)',sets:'3×45sn',note:'Sırta plaka koy. Kalça hizada.',muscles:[{n:'Core (genel)',p:70,primary:true},{n:'Omuz',p:20,primary:false},{n:'Glute',p:10,primary:false}]},
+    ],
+    dumbbells:[
+      {name:'Plank',sets:'3×45sn',note:'Sırt düz, kalça hizada.',muscles:[{n:'Core (genel)',p:70,primary:true},{n:'Omuz',p:20,primary:false},{n:'Glute',p:10,primary:false}],best:true},
+      {name:'Russian Twist (DB)',sets:'3×20',note:'Gövdeyi döndür, dumbbell yere değdir.',muscles:[{n:'Oblique',p:70,primary:true},{n:'Üst Karın',p:20,primary:false},{n:'Hip Flexor',p:10,primary:false}],best:true},
+      {name:'Dead Bug',sets:'3×10',note:'Sırt üstü yat, kol ve bacakları ters indir.',muscles:[{n:'Core (genel)',p:75,primary:true},{n:'Hip Flexor',p:15,primary:false},{n:'Omuz',p:10,primary:false}]},
+    ],
+    none:[
+      {name:'Plank',sets:'3×45sn',note:'Sırt düz, kalça hizada.',muscles:[{n:'Core (genel)',p:70,primary:true},{n:'Omuz',p:20,primary:false},{n:'Glute',p:10,primary:false}],best:true},
+      {name:'Leg Raise',sets:'3×15',note:'Yavaş indir. Alt karın için en iyi.',muscles:[{n:'Alt Karın',p:65,primary:true},{n:'Hip Flexor',p:25,primary:false},{n:'Oblique',p:10,primary:false}],best:true},
+      {name:'Bicycle Crunch',sets:'3×20',note:'Dirsek karşı dize. Yavaş yap.',muscles:[{n:'Oblique',p:55,primary:true},{n:'Üst Karın',p:35,primary:false},{n:'Hip Flexor',p:10,primary:false}]},
+      {name:'Mountain Climber',sets:'3×30sn',note:'Diz göğse. Core + kardiyo.',muscles:[{n:'Core (genel)',p:55,primary:true},{n:'Omuz',p:25,primary:false},{n:'Kardiyo',p:20,primary:false}]},
+    ]
+  }
+};
+
+// ═══════════════════════════════════════════════
+// PROGRAM OLUŞTURUCU
+// ═══════════════════════════════════════════════
+let answers={}, currentStep=0, program=null, editKey=null, editAnswers={};
+let swapDayIdx=null, swapSecIdx=null, swapExIdx=null;
+
+const MAJOR=new Set(['push.chest','pull.back','legs.quad','legs.hamstring']);
+const MINOR=new Set(['legs.calf','core','push.triceps','pull.rear_delt']);
+
+function getExCount(intensity,isMajor){
+  if(intensity==='light')return 1;
+  if(intensity==='medium')return isMajor?2:1;
+  return 2;
+}
+
+function buildProgram(a){
+  const h=parseInt(a.height),w=parseFloat(a.weight),age=parseInt(a.age);
+  const eq=a.equipment, lv=a.level, intensity=a.intensity||'medium';
+
+  // BMR — Mifflin-St Jeor
+  const bmr=a.gender==='male'?10*w+6.25*h-5*age+5:10*w+6.25*h-5*age-161;
+  const actMult={2:1.375,3:1.55,4:1.65,5:1.725}[a.days]||1.55;
+  const tdee=Math.round(bmr*actMult);
+
+  // BMI — kalori açığını ve proteini belirlemek için
+  const bmi=w/((h/100)*(h/100));
+
+  // Vücut yağ tahmini (Deurenberg formülü, yaş=30 sabit)
+  const fatPct=Math.min(Math.max(
+    (1.20*bmi + 0.23*age - (a.gender==='male'?16.2:5.4))/100, 0.05), 0.55);
+  const leanMass=Math.round(w*(1-fatPct));
+
+  // BMI'ya göre kalori ayarı — yüksek BMI = daha agresif açık güvenlidir
+  function getDeficit(goal,bmi){
+    if(goal==='bulk')     return bmi>=27?150:350;
+    if(goal==='gain_weight') return bmi>=27?300:500;
+    if(goal==='cut')      return bmi>=35?-750:bmi>=30?-600:-450;
+    if(goal==='lose_weight') return bmi>=35?-1000:bmi>=30?-800:-600;
+    if(goal==='recomp')   return bmi>=30?-400:bmi>=25?-200:0;
+    return 0; // maintain
+  }
+  const deficit=getDeficit(a.goal,bmi);
+  const minKcal=a.gender==='male'?1500:1200;
+  const kcal=Math.max(tdee+deficit,minKcal);
+
+  const goalNames={bulk:'Kas & Hacim Kazan',cut:'Yağ Yak & Kas Koru',gain_weight:'Kilo Al',lose_weight:'Kilo Ver',recomp:'Yağ Yak & Kas Yap',maintain:'Formda Kal'};
+  const goalTR=goalNames[a.goal]||'Formda Kal';
+
+  // Protein — yağsız kütleye göre hesapla (toplam kiloya değil!)
+  // Obez kişide 2.4×140kg = 336g protein = anlamsız ve zararlı
+  const proteinMult=['cut','lose_weight'].includes(a.goal)?2.2:2.0;
+  const protein=Math.round(leanMass*proteinMult);
+  // Yağ — yağsız kütleye göre (0.8-1.0g/kg lean)
+  const fat=Math.round(leanMass*0.9);
+  const carbs=Math.max(Math.round((kcal-protein*4-fat*9)/4),50);
+
+  // Hedef kilo
+  const targetW=parseFloat(a.target_weight)||null;
+  const weightDiff=targetW?Math.round((targetW-w)*10)/10:null;
+
+  // Haftalık kilo değişim tahmini
+  const weeklyChange={bulk:0.35,cut:-0.45,gain_weight:0.5,lose_weight:-0.6,recomp:0,maintain:0}[a.goal]||0;
+  const weeksToGoal=targetW&&weeklyChange!==0?Math.abs(Math.round(weightDiff/weeklyChange)):null;
+
+  const days=parseInt(a.days);
+  const splits={
+    2:[['push.chest','push.shoulder','push.triceps','legs.calf'],['pull.back','pull.rear_delt','pull.biceps','legs.quad','legs.hamstring','core']],
+    3:[['push.chest','push.shoulder','push.triceps'],['pull.back','pull.rear_delt','pull.biceps'],['legs.quad','legs.hamstring','legs.calf','core']],
+    4:[['push.chest','push.shoulder','push.triceps'],['legs.quad','legs.calf','core'],['pull.back','pull.rear_delt','pull.biceps'],['legs.hamstring','legs.calf','core']],
+    5:[['push.chest','push.triceps'],['pull.back','pull.biceps'],['legs.quad','legs.hamstring','legs.calf'],['push.shoulder','pull.rear_delt','core'],['push.chest','pull.back','legs.quad']]
+  };
+  const focuses={
+    2:['İTİŞ — Göğüs · Omuz · Triceps','ÇEKİŞ & ALT VÜCUT'],
+    3:['İTİŞ — Göğüs · Omuz · Triceps','ÇEKİŞ — Sırt · Biceps','ALT VÜCUT & CORE'],
+    4:['UPPER A — İtiş','LOWER A — Ön Bacak','UPPER B — Çekiş','LOWER B — Arka Bacak'],
+    5:['GÖĞÜS & TRİCEPS','SIRT & BİCEPS','BACAK','OMUZ & CORE','FULL BODY PUMP']
+  };
+  const dayNames=['GÜN 1','GÜN 2','GÜN 3','GÜN 4','GÜN 5'];
+  const secList=splits[days]||splits[3];
+  const focList=focuses[days]||focuses[3];
+  const workoutDays=secList.map((secs,i)=>mkDay(i+1,dayNames[i],focList[i]||'GÜN'+(i+1),secs,a,intensity));
+
+  return{name:a.name,stats:{height:h,weight:w,age,goal:goalTR,kcal,protein,carbs,fat,tdee,
+    targetWeight:targetW,weightDiff,weeksToGoal},
+    workoutDays,cardio:buildCardio(a.cardio),bmi:Math.round(bmi*10)/10,leanMass,
+    nutrition:buildNutrition(kcal,protein,carbs,fat,parseInt(a.meals),a.goal,bmi,a),answers:a};
+}
+
+function mkDay(num,dayName,focus,sections,a,intensity){
+  const eq=a.equipment,lv=a.level;
+  const lblMap={'push.chest':'Göğüs','push.shoulder':'Omuz','push.triceps':'Triceps',
+    'pull.back':'Sırt','pull.rear_delt':'Arka Omuz','pull.biceps':'Biceps (Pazı)',
+    'legs.quad':'Ön Bacak','legs.hamstring':'Arka Bacak','legs.calf':'Baldır','core':'Core & Karın'};
+  const sectionData=[];
+  sections.forEach(key=>{
+    const[grp,mus]=key.split('.');
+    let pool=grp==='core'?(DB.core[eq]||DB.core.none):((DB[grp]&&DB[grp][mus])?(DB[grp][mus][eq]||DB[grp][mus].none):[]);
+    pool=[...pool].sort((a,b)=>(b.best?1:0)-(a.best?1:0));
+    const isMinorKey=MINOR.has(key);
+    const isMajorKey=MAJOR.has(key);
+    let count=isMinorKey?1:getExCount(intensity,isMajorKey);
+    count=Math.min(count,pool.length);
+    const exs=pool.slice(0,count).map(ex=>{
+      let sets=ex.sets;
+      if(lv==='beginner') sets=sets.replace(/4×/g,'3×').replace(/5×/g,'3×');
+      if(lv==='advanced') sets=sets.replace(/3×/g,'4×');
+      return{...ex,sets};
+    });
+    if(exs.length>0) sectionData.push({label:lblMap[key]||key,key,exercises:exs,allOptions:pool});
+  });
+  // Hard cap per day
+  const dayCaps={light:4,medium:6,heavy:8};
+  const dayMax=dayCaps[intensity]||6;
+  let dayTotal=0;
+  const finalSections=[];
+  for(const sec of sectionData){
+    if(dayTotal>=dayMax)break;
+    const left=dayMax-dayTotal;
+    const trimEx=sec.exercises.slice(0,Math.min(sec.exercises.length,left));
+    if(trimEx.length>0){finalSections.push({...sec,exercises:trimEx});dayTotal+=trimEx.length;}
+  }
+  const coachNotesPool={
+    'İTİŞ — Göğüs · Omuz · Triceps':[
+      'Compound hareketler önce (press), izolasyon sona. Omuzları ısıtmadan ağır gitme.',
+      'Her tekrarda göğsü kasıldığını hisset — sadece kolu iterek yapma.',
+      'İlk set ısınma seti olsun — %60 ağırlıkla 15 tekrar yap, sonra ağırlaştır.',
+      'Dirsekleri 45° tut: omuz eklemi için en güvenli açı.'],
+    'ÇEKİŞ & ALT VÜCUT':[
+      'Sırt çekerken sırtını hisset. Bacak için tam açıl.',
+      'Skapulayı sıkıştır — kalem aralarında tutuyormuşsun gibi.',
+      'Bacak gününde tam çök: kalça diz hizasının altına insin.'],
+    'ÇEKİŞ — Sırt · Biceps':[
+      "Face pull'u atlama. Arka omuz sağlığı için şart.",
+      'Biceps curlde dirsekler sabit — sadece alt kol hareket eder.',
+      'Sırt genişliği pulldown ile, kalınlık row ile gelir. İkisi farklı.',
+      'Kürek kemiklerini sıkıştır — bu sırtı aktive eden en iyi ipucu.'],
+    'ALT VÜCUT & CORE':[
+      'Tam açıl, tam sıkıştır. Bacak sonrası protein al.',
+      'Core'da nefes ritmi: zor kısımda nefes ver.',
+      'Squat yaparken dizler parmak ucunun üzerinde — içe kapanmasın.'],
+    'UPPER A — İtiş':[
+      'Ağır compound ile başla, izolasyonla bitir.',
+      'Omuz press öncesi hafif lateral raise ile ısın.',
+      'Triceps sona bırak — göğüs ve omuzda zaten çalıştı.'],
+    'LOWER A — Ön Bacak':[
+      'Diz içe kapanmasın. Quad odaklı gün.',
+      'Leg press ayak pozisyonu: üst = glute, alt = quad.',
+      'Ağır squattan önce 5 dk yürü — diz ısınsın.'],
+    'UPPER B — Çekiş':[
+      'Sırt genişliği ve kalınlığı. Skapulayı hisset.',
+      'Lat pulldown: barı yüze değil göğse çek.',
+      'Biceps curlde ego yapma — hafif tam form daha iyi.'],
+    'LOWER B — Arka Bacak':[
+      'Hamstring ve glute. Yavaş kontrollü.',
+      'Romanian deadlift: kalçayı geriye it, sırt düz.',
+      'Glute bridge tepede 2sn dur — hızlı yaparsan etkisi düşer.'],
+    'GÖĞÜS & TRİCEPS':[
+      'Göğüs önce, triceps sona. Sıra önemli.',
+      'Triceps long head için overhead extension şart.',
+      'Dips: dirsek ağrısı varsa hemen bırak.'],
+    'SIRT & BİCEPS':[
+      'Sırt çekişleri bicepsi de çalıştırır — curl'de zaten yorulmuş olur.',
+      'Pull-up yapabiliyorsan lat pulldown'dan önce yap.',
+      'Hammer curl kolu kalın gösterir — es geçme.'],
+    'BACAK':[
+      'En önemli gün. Ağır bacak = yüksek hormon = genel büyüme.',
+      'Bacak es geçilmez — görsel ve hormonal denge için şart.',
+      'Antrenman sonrası baldır strechi yap — krepaj azalır.',
+      'Squat alternatifi: leg press — omurga sorunu varsa öncelikli.'],
+    'OMUZ & CORE':[
+      'Lateral raise'de ego yapma. Omuz küçük eklem.',
+      'Isınmadan ağır gitme — rotator cuff riskini azalt.',
+      'Core'da hız değil kontrol. Yavaş her hareketi değerlendirir.'],
+    'FULL BODY PUMP':[
+      'Hafif ağırlık, yüksek tekrar, kısa dinlenme.',
+      'Setler arası 45-60sn — uzun dinleme pump'u bozar.',
+      'Bu gün toparlanma + aktivasyon. Ağır gitme.'],
+  };
+  const dayOfWeek=new Date().getDay();
+  const coachNote=(coachNotesPool[focus]||['Tam esnet, tam sıkıştır.'])[(num+dayOfWeek)%(coachNotesPool[focus]||['x']).length];
+  return{dayNum:num,dayName,focus,coachNote,sections:finalSections};
+}
+
+function buildCardio(type){
+  const plans={
+    run:{type:'Koşu',icon:'🏃',duration:'30-40',frequency:'Haftada 2 gün',variants:[
+      {title:'Steady State Koşu',sub:'Sabit orta tempo',detail:'5 dk yavaş ısın → 20-30 dk orta tempo → 5 dk yavaşla. En kolay başlangıç.'},
+      {title:'Interval Koşu',sub:'Hızlı-yavaş aralıklı',detail:'5 dk ısın → 8×(1dk hızlı + 1dk yavaş) → 5 dk yavaşla. Daha az süre, daha fazla yağ yakımı.'},
+      {title:'Fartlek',sub:'Serbest tempo değişimi',detail:'Parkta koşarken istediğin yerde hızlan. Saate bakma, hisle yap.'},
+    ]},
+    hiit:{type:'HIIT',icon:'⚡',duration:'20-25',frequency:'Haftada 2 gün',variants:[
+      {title:'HIIT Nedir?',sub:'Yüksek Yoğunluklu Aralıklı Antrenman',detail:'Kısa süreli maksimum efor + kısa dinlenme. Örnek: 40sn çalış, 20sn dinlen. Normal kardiyodan çok daha hızlı yağ yakımı sağlar.'},
+      {title:'Tabata Protokolü',sub:'20sn çalış / 10sn dinlen × 8',detail:'Burpee, squat jump, mountain climber gibi hareketler. Her 4 dk 1 egzersiz. 4-5 egzersiz yap. Toplam 20-25 dk.'},
+      {title:'EMOM',sub:'Her dakika başında hareket',detail:'1. dk: 10 squat jump. 2. dk: 10 burpee. 3. dk: 15 mountain climber. 20 dk boyunca devam et.'},
+    ]},
+    walk:{type:'Yürüyüş',icon:'🚶',duration:'40-50',frequency:'Haftada 3 gün',variants:[
+      {title:'Tempolu Yürüyüş',sub:'Hafif terleme hedefi',detail:'Sabah aç karnına veya akşam antrenman sonrası. Telefonu bırak, ritme gir.'},
+      {title:'İncline Yürüyüş',sub:'Eğimli yürüyüş',detail:'%8-12 eğim, 5-6 km/s hız. Bacak + kalça çalışır, eklemlere zarar vermez.'},
+      {title:'Nordic Walk',sub:'Sopalarla yürüyüş',detail:'Her adımda kollar da çalışır — kalori yakımı %40 artar.'},
+    ]},
+    bike:{type:'Bisiklet',icon:'🚴',duration:'30-45',frequency:'Haftada 2-3 gün',variants:[
+      {title:'Steady Bisiklet',sub:'Sabit orta hız',detail:'Dışarıda veya spinningle. Eklemlere çok dostane.'},
+      {title:'Spinning Interval',sub:'Hızlı-yavaş aralıklı',detail:'30sn maksimum direnç + 1dk hafif. 20-30 dk boyunca.'},
+      {title:'Dağ Bisikleti',sub:'Doğada off-road',detail:'Arazi değişimi doğal interval etkisi yaratır.'},
+    ]},
+    swim:{type:'Yüzme',icon:'🏊',duration:'30-40',frequency:'Haftada 2 gün',variants:[
+      {title:'Serbest Stil',sub:'Tam vücut kardiyo',detail:'En verimli yüzme tekniği. Eklemlere hiç yük binmez.'},
+      {title:'Interval Yüzme',sub:'Hızlı-yavaş arası',detail:'1 tur hızlı + 1 tur yavaş. 20 tur toplam.'},
+      {title:'Karışık Stiller',sub:'Serbest + kurbağalama + sırtüstü',detail:'Her 4 turda stil değiştir. Monotonluk kırılır.'},
+    ]},
+    none:null
+  };
+  return plans[type]||null;
+}
+
+function buildNutrition(kcal,protein,carbs,fat,mealCount,goal,bmi,a){
+  // BMI-aware strategy text
+  const bmiVal=Math.round((parseFloat(a.weight)/((parseFloat(a.height)/100)**2))*10)/10;
+  const bmiNote=bmiVal>=30?' (Yüksek vücut yağına göre kalori açığı artırıldı.)':
+                bmiVal>=25?' (Hafif kilolu için açık optimize edildi.)':'';
+  const strats={
+    bulk:bmiVal>=27?
+      `Vücut yağın yüksek olduğu için küçük kalori fazlası (+150 kcal) uygulandı. Önce yağı azalt, sonra bulk yap.${bmiNote}`:
+      'Bakım kalorinin üstünde ~350 kcal fazla alıyorsun. Temiz bulk — haftada 0.3-0.5 kg artış hedefle.',
+    cut:`Kalori açığın vücut yağına göre ayarlandı.${bmiNote} Protein yağsız kütlene göre hesaplandı.`,
+    gain_weight:bmiVal>=27?
+      'Kilonu artırmak istiyorsun ama vücut yağın zaten yüksek. Önce rekomp düşünebilirsin.':
+      'Kalori fazlan yüksek. Günde 3-4 saatte bir ye.',
+    lose_weight:`Kalori açığın vücut yağına göre belirlendi.${bmiNote} Yüksek protein kas kaybını önler.`,
+    recomp:bmiVal>=30?
+      `Yüksek vücut yağında rekomp için kalori açığı (-400 kcal) uygulandı.${bmiNote}`:
+      bmiVal>=25?'Hafif kalori açığıyla hem yağ yakıyorsun hem kas yapıyorsun.':
+      'Bakım kalorisi. Antrenman günleri karbı artır, dinlenme günleri azalt.',
+    maintain:'Formu koruma kalorisi. Protein her öğünde olsun.'
+  };
+  const supplements='🟡 Kreatin Monohidrat — 5g/gün (zamanlama önemsiz).\n🟡 D Vitamini — 2000 IU/gün.\n🟡 Omega-3 — Haftada 3 kez balık yemiyorsan 1-2 kapsül/gün.\n⚪ Whey Protein — zorunlu değil.\n\n⚠️ Bu bilgiler tıbbi tavsiye değildir.';
+  return {strategy:strats[goal]||strats.maintain, supplements};
+}
+
+// ═══════════════════════════════════════════════
+// WIZARD
+// ═══════════════════════════════════════════════
+function checkExisting(){
+  try{
+    const s=localStorage.getItem('ak_v5');
+    if(s){program=JSON.parse(s);answers=program.answers||{};loadApp();return;}
+  }catch(e){}
+  showScreen('s-onboard');
+}
+
+function startWizard(){currentStep=0;answers={};renderStep();showScreen('s-wizard');}
+
+function renderStep(){
+  const s=STEPS[currentStep];
+  document.getElementById('wizFill').style.width=(currentStep/STEPS.length*100)+'%';
+  document.getElementById('btnBack').style.visibility=currentStep===0?'hidden':'visible';
+  let h=`<div class="step-num">Adım ${currentStep+1} / ${STEPS.length}</div><div class="step-q">${s.q}</div><div class="step-hint">${s.hint}</div>`;
+  if(s.type==='text'){
+    h+='<div class="inp-wrap"><div class="inp-row">';
+    s.fields.forEach(f=>{
+      const val=answers[f.id]||''
+      h+=`<div class="inp-field"><label class="inp-label">${f.label}</label>
+        <input class="inp" id="inp_${f.id}" type="text" inputmode="${f.inputmode||'text'}"
+          placeholder="${f.placeholder}" value="${val}" oninput="validateStep()"
+          onkeydown="if(event.key==='Enter'){event.preventDefault();if(!document.getElementById('btnNext').disabled)wizNext();}"
+          autocomplete="off" autocorrect="off" autocapitalize="${f.inputmode==='text'?'words':'off'}"
+          ${f.min!==undefined?'min="'+f.min+'" max="'+f.max+'"':''}></div>`;
+    });
+    h+='</div>';
+    // Show BMI hint after height/weight entered
+    if(s.id==='body') h+='<div class="inp-hint" id="bmiHint"></div>';
+    h+='</div>';
+  } else {
+    const is2col=s.opts&&s.opts.length<=4;
+    h+=`<div class="opts${is2col?' opts-2col':''}">`
+    s.opts.forEach(o=>{
+      const sel=answers[s.id]===o.v?'selected':'';
+      h+=`<button class="opt ${sel}" onclick="selectOpt('${s.id}','${o.v}',this)">
+        <div class="opt-check">${sel?'✓':''}</div>
+        <div><div class="opt-label">${o.label}</div>${o.sub?`<div class="opt-sub">${o.sub}</div>`:''}</div>
+      </button>`;
+    });
+    h+='</div>';
+    // Always show target weight input on goal step
+    if(s.id==='goal'){
+      const showTW=true;
+      h+=`<div class="weight-target show" id="targetWrap">
+        <div class="weight-target-lbl">🎯 Hedef Kilonu Gir (isteğe bağlı)</div>
+        <input class="inp" id="inp_target_weight" type="text" inputmode="decimal"
+          placeholder="Örn: 80 kg" value="${answers.target_weight||''}"
+          oninput="updateWeightTarget()"
+          onkeydown="if(event.key==='Enter'){event.preventDefault();if(!document.getElementById('btnNext').disabled)wizNext();}">
+        <div class="inp-hint" id="weightTargetHint"></div>
+      </div>`;
+    }
+  }
+  document.getElementById('wizContent').innerHTML=h;
+  validateStep();
+  const fi=document.querySelector('.inp');if(fi)setTimeout(()=>fi.focus(),80);
+  // Update BMI if body step
+  if(s.id==='body') updateBmiHint();
+}
+
+function updateBmiHint(){
+  const h=parseFloat(document.getElementById('inp_height')?.value)||0;
+  const w=parseFloat(document.getElementById('inp_weight')?.value)||0;
+  const el=document.getElementById('bmiHint');
+  if(!el)return;
+  if(h>0&&w>0){
+    const bmi=Math.round(w/((h/100)*(h/100))*10)/10;
+    let cat='Normal';
+    if(bmi<18.5)cat='Zayıf';
+    else if(bmi<25)cat='Normal ✅';
+    else if(bmi<30)cat='Fazla Kilolu';
+    else cat='Obez';
+    el.textContent=`VKİ: ${bmi} — ${cat}`;
+    el.style.color=bmi>=18.5&&bmi<25?'#6a9a3a':'var(--muted)';
+  }else{
+    el.textContent='';
+  }
+}
+
+function updateWeightTarget(){
+  const tw=parseFloat(document.getElementById('inp_target_weight')?.value)||0;
+  const w=parseFloat(answers.weight)||parseFloat(document.getElementById('inp_weight')?.value)||0;
+  const el=document.getElementById('weightTargetHint');
+  if(!el)return;
+  if(tw>0&&w>0){
+    const diff=Math.round((tw-w)*10)/10;
+    const goal=answers.goal;
+    const weekly={bulk:0.35,gain_weight:0.5,cut:-0.45,lose_weight:-0.6}[goal]||0;
+    if(weekly!==0){
+      const weeks=Math.abs(Math.round(diff/weekly));
+      const dir=diff>0?'+'+diff:''+diff;
+      el.textContent=`${dir} kg → Tahminen ~${weeks} hafta`;
+    }else{
+      el.textContent='';
+    }
+    answers.target_weight=tw.toString();
+  }
+}
+
+function validateStep(){
+  const s=STEPS[currentStep];
+  let valid;
+  if(s.type==='text'){
+    valid=s.fields.every(f=>{
+      const el=document.getElementById('inp_'+f.id);
+      if(!el||!el.value.trim())return false;
+      // Only numeric validate fields that have min/max
+      if(f.min!==undefined||f.max!==undefined){
+        const v=parseFloat(el.value);
+        if(isNaN(v))return false;
+        if(f.min!==undefined&&v<f.min)return false;
+        if(f.max!==undefined&&v>f.max)return false;
+      }
+      return true;
+    });
+    if(s.id==='body') updateBmiHint();
+  }else{
+    valid=answers[s.id]!==undefined;
+  }
+  document.getElementById('btnNext').disabled=!valid;
+}
+
+function selectOpt(key,val,btn){
+  answers[key]=val;
+  document.querySelectorAll('.opts .opt').forEach(b=>{b.classList.remove('selected');b.querySelector('.opt-check').textContent='';});
+  btn.classList.add('selected');btn.querySelector('.opt-check').textContent='✓';
+  validateStep();
+  // Target weight always shown on goal step
+  if(key==='goal'){
+    const tw=document.getElementById('targetWrap');
+    if(tw) tw.classList.add('show');
+    updateWeightTarget();
+  }
+}
+
+function wizNext(){
+  const s=STEPS[currentStep];
+  if(s.type==='text'){
+    s.fields.forEach(f=>{const el=document.getElementById('inp_'+f.id);if(el)answers[f.id]=el.value.trim();});
+  }
+  // Also save target weight if on goal step
+  if(s.id==='goal'){
+    const el=document.getElementById('inp_target_weight');
+    if(el&&el.value.trim()) answers.target_weight=el.value.trim();
+  }
+  if(currentStep<STEPS.length-1){currentStep++;renderStep();}
+  else{
+    showScreen('s-generating');
+    const statuses=['Verilerini analiz ediyorum...','Egzersizler seçiliyor...','Kalori hesaplanıyor...','Beslenme planı hazırlanıyor...','Program tamamlanıyor...'];
+    let si=0;
+    const iv=setInterval(()=>{si++;if(si<statuses.length)document.getElementById('genStatus').textContent=statuses[si];},350);
+    setTimeout(()=>{
+      clearInterval(iv);
+      try{
+        program=buildProgram(answers);
+        localStorage.setItem('ak_v5',JSON.stringify(program));
+        loadApp();
+      }catch(err){
+        console.error('Program build error:',err);
+        document.getElementById('genStatus').textContent='Hata: '+err.message;
+        document.querySelector('.gen-spinner').style.display='none';
+        const retryBtn=document.createElement('button');
+        retryBtn.className='start-btn';retryBtn.style.marginTop='20px';retryBtn.style.maxWidth='300px';
+        retryBtn.textContent='Geri Dön';
+        retryBtn.onclick=()=>showScreen('s-wizard');
+        document.querySelector('.gen-screen').appendChild(retryBtn);
+      }
+    },1800);
+  }
+}
+
+function wizBack(){if(currentStep>0){currentStep--;renderStep();}}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const sb=document.getElementById('settingsBtn');
+  sb.style.display=id==='s-app'?'flex':'none';
+  updateDesktopNav(id);
+}
+
+function updateDesktopNav(screenId){
+  const nav=document.getElementById('desktopNav');
+  if(!nav)return;
+  if(screenId!=='s-app'||!program){nav.style.display='none';return;}
+  nav.style.display='flex';
+  nav.innerHTML='';
+  const items=[];
+  (program.workoutDays||[]).forEach((day,i)=>items.push({id:'day'+i,label:day.dayName}));
+  if(program.cardio)items.push({id:'cardio',label:program.cardio.type});
+  items.push({id:'beslenme',label:'Beslenme'});
+  items.push({id:'profil',label:'Profil'});
+  items.forEach(item=>{
+    const btn=document.createElement('button');
+    btn.className='hdr-nav-item';
+    btn.textContent=item.label;
+    btn.onclick=()=>{
+      document.querySelectorAll('.tab,.hdr-nav-item').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+      btn.classList.add('active');
+      // sync tab too
+      document.querySelectorAll('.tab').forEach(t=>{if(t.textContent===item.label||t.dataset.panelId===item.id)t.classList.add('active');});
+      document.getElementById('p_'+item.id)?.classList.add('active');
+    };
+    nav.appendChild(btn);
+  });
+}
+
+// ═══════════════════════════════════════════════
+// APP
+// ═══════════════════════════════════════════════
+function loadApp(){
+  if(!program)return;
+  const tabsEl=document.getElementById('appTabs');
+  const panelsEl=document.getElementById('appPanels');
+  tabsEl.innerHTML='';panelsEl.innerHTML='';
+  const items=[];
+  (program.workoutDays||[]).forEach((day,i)=>items.push({id:'day'+i,label:day.dayName,html:renderDayPanel(day,i)}));
+  if(program.cardio){
+    const cLabel={'Koşu':'KOŞU','HIIT':'HIIT','Yürüyüş':'YÜRÜYÜŞ','Bisiklet':'BİSİKLET','Yüzme':'YÜZME'}[program.cardio.type]||program.cardio.type;
+    items.push({id:'cardio',label:cLabel,html:renderCardioPanel(program.cardio)});
+  }
+  items.push({id:'beslenme',label:'BESLENME',html:renderNutritionPanel(program)});
+  items.push({id:'profil',label:'PROFİL',html:renderProfilePanel(program)});
+  items.forEach((item,i)=>{
+    const btn=document.createElement('button');
+    btn.className='tab'+(i===0?' active':'');
+    btn.textContent=item.label;
+    btn.dataset.panelId=item.id;
+    btn.onclick=()=>{
+      document.querySelectorAll('.tab,.hdr-nav-item').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('p_'+item.id)?.classList.add('active');
+    };
+    tabsEl.appendChild(btn);
+    const div=document.createElement('div');
+    div.className='panel'+(i===0?' active':'');
+    div.id='p_'+item.id;
+    div.innerHTML=item.html;
+    panelsEl.appendChild(div);
+  });
+  showScreen('s-app');
+}
+
+function renderMuscleBars(muscles){
+  if(!muscles||!muscles.length)return'';
+  let h='<div class="muscle-bars">';
+  muscles.forEach(m=>{
+    const color=m.primary?'var(--accent)':'#555';
+    h+=`<div class="muscle-row"><span class="muscle-name">${muscleName(m.n)}</span><div class="muscle-bar-bg"><div class="muscle-bar-fill" style="width:${m.p}%;background:${color}"></div></div><span class="muscle-pct">%${m.p}</span></div>`;
+  });
+  return h+'</div>';
+}
+
+function renderDayPanel(day,idx){
+  const total=(day.sections||[]).reduce((s,sec)=>s+(sec.exercises||[]).length,0);
+  let h=`<div class="day-hdr"><div><div class="day-name">${day.dayName}</div><div class="day-focus">${day.focus}</div></div><div><div class="day-prog-num" id="prog_d${idx}">0/${total}</div><div class="day-prog-lbl">Tamamlanan</div></div></div><div class="prog-bar"><div class="prog-fill" id="bar_d${idx}"></div></div>`;
+  if(day.coachNote)h+=`<div class="tip"><div class="tip-lbl">⚡ Koç Notu</div><div class="tip-txt">${day.coachNote}</div></div>`;
+  (day.sections||[]).forEach((sec,si)=>{
+    h+=`<div class="sec-lbl">${sec.label}</div>`;
+    (sec.exercises||[]).forEach((ex,ei)=>{
+      const hasAlts=(sec.allOptions||[]).length>1;
+      h+=`<div class="ex" id="ex_d${idx}_${si}_${ei}">
+        <div class="ex-stripe"></div>
+        <div class="ex-tap" onclick="toggleEx(${idx},${si},${ei})">
+          <div class="ex-name">${ex.best?'<span class="optimal-badge">Optimal</span>&nbsp;':''}<span class="ex-name-text">${ex.name}</span></div>
+          <div class="ex-sets">${ex.sets}</div>
+          <div class="chk">✓</div>
+        </div>
+        <div class="ex-note">${ex.note||''}</div>
+        ${renderMuscleBars(ex.muscles)}
+        <div class="ex-footer">
+          ${hasAlts?`<button class="swap-btn" onclick="openSwap(${idx},${si},${ei})">🔄 Değiştir</button>`:''}
+        </div>
+      </div>`;
+    });
+  });
+  h+=`<div class="complete-banner" id="complete_d${idx}">
+    <div class="cb-emoji">🔥</div>
+    <div class="cb-title">${day.dayName} TAMAMLANDI!</div>
+    <div class="cb-sub">Harika antrenman! Şimdi dinlen ve iyi beslen.<br>Kasların bu dinlenme sürecinde büyür.</div>
+    <div class="cb-stats">
+      <div><div class="cb-stat-val">${total}</div><div class="cb-stat-lbl">Hareket</div></div>
+      <div><div class="cb-stat-val">💪</div><div class="cb-stat-lbl">Tamamlandı</div></div>
+    </div>
+  </div>
+  <button class="reset-btn" onclick="resetDay(${idx})">↺ Günü Sıfırla</button>
+  <div class="disclaimer"><div class="disclaimer-title">⚠️ Sorumluluk Hatırlatması</div>Bu antrenman yapay zeka tarafından oluşturulmuştur. Bireysel sağlık durumunuzu dikkate almaz. Egzersiz sırasında ağrı hissederseniz durdurun.</div>`;
+  return h;
+}
+
+function toggleEx(dayIdx,secIdx,exIdx){
+  const el=document.getElementById('ex_d'+dayIdx+'_'+secIdx+'_'+exIdx);
+  if(!el)return;
+  el.classList.toggle('done');
+  updateProgress(dayIdx);
+}
+
+function updateProgress(dayIdx){
+  const panel=document.getElementById('p_day'+dayIdx);
+  if(!panel)return;
+  const allEx=panel.querySelectorAll('.ex');
+  const done=panel.querySelectorAll('.ex.done').length;
+  const total=allEx.length;
+  const bar=document.getElementById('bar_d'+dayIdx);
+  const prog=document.getElementById('prog_d'+dayIdx);
+  const banner=document.getElementById('complete_d'+dayIdx);
+  if(bar)bar.style.width=(total?Math.round(done/total*100):0)+'%';
+  if(prog)prog.textContent=done+'/'+total;
+  if(banner){
+    if(done===total&&total>0){banner.classList.add('show');setTimeout(()=>banner.scrollIntoView({behavior:'smooth',block:'nearest'}),100);}
+    else banner.classList.remove('show');
+  }
+}
+
+function resetDay(dayIdx){
+  const panel=document.getElementById('p_day'+dayIdx);
+  if(!panel)return;
+  panel.querySelectorAll('.ex').forEach(e=>e.classList.remove('done'));
+  updateProgress(dayIdx);
+}
+
+function openSwap(dayIdx,secIdx,exIdx){
+  swapDayIdx=dayIdx;swapSecIdx=secIdx;swapExIdx=exIdx;
+  const sec=program.workoutDays[dayIdx].sections[secIdx];
+  const cur=sec.exercises[exIdx];
+  document.getElementById('swapTitle').textContent='Hareket Değiştir — '+sec.label;
+  document.getElementById('swapSub').textContent='Mevcut: '+cur.name+' · Alternatif seç:';
+  let h='';
+  (sec.allOptions||[]).forEach(ex=>{
+    const isCur=ex.name===cur.name;
+    const safeN=ex.name.replace(/'/g,"\\'");
+    h+=`<div class="swap-ex ${isCur?'is-current':''}" onclick="${isCur?'':('doSwap(\''+safeN+'\')')}">
+      <div class="swap-ex-top">
+        <div class="swap-ex-name">${ex.best?'⭐ ':''}<strong>${ex.name}</strong>${isCur?' <span style="color:var(--muted);font-size:11px">(mevcut)</span>':''}</div>
+        <div class="swap-ex-sets">${ex.sets||''}</div>
+      </div>
+      <div class="swap-ex-note">${ex.note||''}</div>`;
+    (ex.muscles||[]).forEach(m=>{
+      const color=m.primary?'var(--accent)':'#555';
+      h+=`<div class="swap-mr"><span class="swap-mn">${muscleName(m.n)}</span><div class="swap-mbg"><div class="swap-mf" style="width:${m.p}%;background:${color}"></div></div><span class="swap-mp">%${m.p}</span></div>`;
+    });
+    h+='</div>';
+  });
+  document.getElementById('swapContent').innerHTML=h;
+  document.getElementById('swapModal').classList.add('open');
+}
+
+function doSwap(exName){
+  const sec=program.workoutDays[swapDayIdx].sections[swapSecIdx];
+  const newEx=sec.allOptions.find(e=>e.name===exName);
+  if(!newEx)return;
+  let sets=newEx.sets;
+  const lv=answers.level||'intermediate';
+  if(lv==='beginner') sets=sets.replace(/4×/g,'3×');
+  if(lv==='advanced') sets=sets.replace(/3×/g,'4×');
+  // save done state
+  const panel=document.getElementById('p_day'+swapDayIdx);
+  const doneIds=new Set();
+  if(panel) panel.querySelectorAll('.ex.done').forEach(el=>doneIds.add(el.id));
+  sec.exercises[swapExIdx]={...newEx,sets};
+  localStorage.setItem('ak_v5',JSON.stringify(program));
+  closeSwap();
+  if(panel){
+    panel.innerHTML=renderDayPanel(program.workoutDays[swapDayIdx],swapDayIdx);
+    doneIds.forEach(id=>{const el=document.getElementById(id);if(el)el.classList.add('done');});
+    updateProgress(swapDayIdx);
+  }
+}
+
+function closeSwap(){document.getElementById('swapModal').classList.remove('open');}
+
+function renderCardioPanel(c){
+  let h=`<div class="cardio-card"><div style="font-size:40px;margin-bottom:10px">${c.icon}</div><div class="cardio-title">${c.type}</div><div class="cardio-sub">${c.frequency} · ${c.duration} dakika</div><div class="cardio-stats"><div><div class="cardio-stat-val">${c.duration}</div><div class="cardio-stat-lbl">Dakika</div></div><div><div class="cardio-stat-val">ORTA</div><div class="cardio-stat-lbl">Tempo</div></div></div></div>`;
+  h+='<div class="sec-lbl">Kardiyo Seçenekleri</div>';
+  (c.variants||[]).forEach(v=>{h+=`<div class="cardio-var"><div class="cardio-var-hdr"><div class="cardio-var-title">${v.title}</div><div class="cardio-var-sub">${v.sub}</div></div><div class="cardio-var-detail">${v.detail}</div></div>`;});
+  return h;
+}
+
+
+
+
+// ═══════════════════════════════════════════════
+// BESLENME VERİTABANI
+// ═══════════════════════════════════════════════
+const MEAL_DB = {
+  kahvalti: {
+    label: 'Kahvaltı', icon: '🌅', timeHint: 'Sabah 7-9',
+    options: [
+      { name: 'Yumurtalı Yulaf Bowl', kcalPer100: null, basePct: 0.22,
+        desc: '3-4 yumurta + 80g yulaf + avuç ceviz + tarçın',
+        why: 'Yulaf yavaş sindirilir, öğleye kadar enerji verir. Yumurta en kaliteli protein.',
+        tip: 'Gece hazırla (overnight oats), sabah 90sn mikrodalgada.',
+        macroRatio: {p:0.22, c:0.55, f:0.23}, tags:['kolay','yüksek protein','doyurucu'] },
+      { name: 'Süzme Peynirli Tost', kcalPer100: null, basePct: 0.20,
+        desc: '2 dilim tam buğday ekmek + 150g süzme peynir + 2 yumurta + 1 muz',
+        why: '5 dk hazır. Süzme peynir yavaş sindirilir, uzun süre tok tutar.',
+        tip: 'Yumurtaları hafta başı 6 tane haşla — her sabah hazır.',
+        macroRatio: {p:0.26, c:0.53, f:0.21}, tags:['hızlı','pratik'] },
+      { name: 'Protein Smoothie', kcalPer100: null, basePct: 0.18,
+        desc: '250ml süt + 1 muz + 2 yemek kaşığı fıstık ezmesi + 1 çorba kaşığı yulaf',
+        why: 'İştahsız sabahlar için ideal. İçerken protein alırsın.',
+        tip: 'Önceden malzemeleri hazırla, sabah 2 dk blender.',
+        macroRatio: {p:0.20, c:0.52, f:0.28}, tags:['hızlı','içecek'] },
+      { name: 'Omlet + Ekmek', kcalPer100: null, basePct: 0.20,
+        desc: '3 yumurta omlet (az zeytinyağı) + 2 dilim tam buğday ekmek + domates + salatalık',
+        why: 'Klasik ve doyurucu. Sebze ekleyince vitamin ve lif artar.',
+        tip: 'Teflon tavada yapışmaz yağ ile daha az kalorili olur.',
+        macroRatio: {p:0.28, c:0.42, f:0.30}, tags:['klasik','yüksek protein'] },
+      { name: 'Yulaf + Meyve Kasesi', kcalPer100: null, basePct: 0.17,
+        desc: '100g yulaf + 200ml süt + muz + çilek + 1 tatlı kaşığı bal',
+        why: 'Yüksek lif, doğal şeker, kolay hazırlık.',
+        tip: 'Soğuk sütla da yenilebilir, ısıtmak gerekmez.',
+        macroRatio: {p:0.14, c:0.68, f:0.18}, tags:['vegan','lif','kolay'] },
+    ]
+  },
+  ogle: {
+    label: 'Öğle Yemeği', icon: '☀️', timeHint: 'Öğlen 12-14',
+    options: [
+      { name: 'Tavuk + Pirinç Bowl', kcalPer100: null, basePct: 0.28,
+        desc: '220g ızgara tavuk göğsü + 150g pirinç pilavı + ½ avokado + salata',
+        why: 'Gram başına en yüksek protein. Avokado sağlıklı yağ ve tokluk verir.',
+        tip: 'Pazar günü 5 günlük tavuk pişir, bölüp dondur.',
+        macroRatio: {p:0.30, c:0.48, f:0.22}, tags:['yüksek protein','meal prep'] },
+      { name: 'Kıymalı Makarna', kcalPer100: null, basePct: 0.27,
+        desc: '150g tam buğday makarna + 150g yağsız dana kıyma + domates sosu',
+        why: 'Hızlı hazırlanır. Kıyma doğal kreatin ve demir içerir.',
+        tip: 'Kıymayı buzlukta tut — 10 dk pişer.',
+        macroRatio: {p:0.24, c:0.56, f:0.20}, tags:['pratik','doyurucu'] },
+      { name: 'Mercimek Çorbası + Ekmek', kcalPer100: null, basePct: 0.22,
+        desc: '2 kase kırmızı mercimek çorbası + 2 dilim tam buğday ekmek + yoğurt',
+        why: 'Bitkisel protein. Lif yüksek, uzun süre tok tutar.',
+        tip: 'Hazır çorba da olur ama tuzuna dikkat.',
+        macroRatio: {p:0.20, c:0.60, f:0.20}, tags:['bitkisel','lif','bütçe dostu'] },
+      { name: 'Ton Balıklı Salata', kcalPer100: null, basePct: 0.20,
+        desc: '2 kutu ton balığı + yeşillik + domates + salatalık + zeytinyağı + limon',
+        why: 'Sıfır pişirme, maksimum protein. Omega-3 içerir.',
+        tip: 'Ekmeksiz yersen düşük karbonhidrat versiyonu olur.',
+        macroRatio: {p:0.38, c:0.18, f:0.44}, tags:['hızlı','düşük karb','omega3'] },
+      { name: 'Köfte + Bulgur', kcalPer100: null, basePct: 0.26,
+        desc: '180g köfte (az yağlı) + 150g bulgur pilavı + cacık',
+        why: 'Dengeli makro. Bulgur pirinçten daha fazla lif ve protein içerir.',
+        tip: 'Köfteyi önceden hazırla, ızgara veya fırında pişir.',
+        macroRatio: {p:0.26, c:0.52, f:0.22}, tags:['dengeli','Türk mutfağı'] },
+    ]
+  },
+  aksam: {
+    label: 'Akşam Yemeği', icon: '🌙', timeHint: 'Akşam 18-20',
+    options: [
+      { name: 'Fırında Balık + Sebze', kcalPer100: null, basePct: 0.27,
+        desc: '250g somon veya levrek + fırın patates (2 orta) + brokoli + zeytinyağı',
+        why: 'Somon omega-3 içerir — kas toparlanmasını hızlandırır.',
+        tip: 'Hepsi aynı tepsiye, 200°C 25 dk. Tek yıkama.',
+        macroRatio: {p:0.30, c:0.38, f:0.32}, tags:['omega3','toparlanma','fırın'] },
+      { name: 'Dana Eti + Bulgur', kcalPer100: null, basePct: 0.28,
+        desc: '200g yağsız dana bonfile veya kıyma + 150g bulgur + yoğurt + salata',
+        why: 'Dana eti en iyi doğal kreatin kaynağı — kas gücü ve toparlanma.',
+        tip: 'Kıyma kullanıyorsan 10 dk pişer.',
+        macroRatio: {p:0.28, c:0.48, f:0.24}, tags:['kreatin','yüksek protein'] },
+      { name: 'Tavuk Sote + Pirinç', kcalPer100: null, basePct: 0.26,
+        desc: '200g tavuk but veya göğüs + 150g pirinç + sebze sote',
+        why: 'Yağsız protein ve karbonhidrat dengesi. Uyku öncesi sindirimi kolay.',
+        tip: 'But eti daha yağlı ama daha lezzetli — tercih senin.',
+        macroRatio: {p:0.28, c:0.50, f:0.22}, tags:['dengeli','pratik'] },
+      { name: 'Yumurtalı Sebze Kavurma', kcalPer100: null, basePct: 0.22,
+        desc: '4 yumurta + kabak + biber + soğan + domates + az zeytinyağı',
+        why: 'Düşük kalori, yüksek protein ve lif. Hafif akşam için ideal.',
+        tip: 'Kış için ıspanak, yaz için kabak veya patlıcan ekle.',
+        macroRatio: {p:0.26, c:0.28, f:0.46}, tags:['hafif','düşük karb','sebze'] },
+      { name: 'Hindi + Tatlı Patates', kcalPer100: null, basePct: 0.25,
+        desc: '200g hindi göğsü + 200g tatlı patates + brokoli veya ıspanak',
+        why: 'Hindi yüksek triptofan içerir — uyku kalitesini artırır.',
+        tip: 'Fırında 25 dk. Tatlı patates glisemik indeks açısından pirinçten iyidir.',
+        macroRatio: {p:0.30, c:0.48, f:0.22}, tags:['uyku','toparlanma'] },
+    ]
+  },
+  atistirmalik: {
+    label: 'Atıştırmalık', icon: '🥜', timeHint: 'Ara öğün / İdman etrafı',
+    options: [
+      { name: 'İdman Öncesi (60-90 dk önce)', kcalPer100: null, basePct: 0.10,
+        desc: '1 büyük muz + 1 dilim ekmek + fıstık ezmesi + sade kahve',
+        why: 'Muz hızlı karbonhidrat, kahve güç ve odak artırır.',
+        tip: 'Mide doluysa 2 saat bekle.',
+        macroRatio: {p:0.10, c:0.68, f:0.22}, tags:['idman öncesi','enerji'] },
+      { name: 'İdman Sonrası (30 dk içinde)', kcalPer100: null, basePct: 0.10,
+        desc: '250g yoğurt + 1 muz + 1 tatlı kaşığı bal',
+        why: 'Kas onarımı bu 30 dk\'da en hızlı başlar.',
+        tip: 'Whey protein varsa 1 ölçek + muz daha pratik.',
+        macroRatio: {p:0.20, c:0.68, f:0.12}, tags:['idman sonrası','toparlanma'] },
+      { name: 'Süzme Peynir + Kuruyemiş', kcalPer100: null, basePct: 0.09,
+        desc: '150g süzme peynir + avuç badem veya ceviz + tarçın',
+        why: 'Kazein proteini yavaş sindirilir, uzun süre tok tutar.',
+        tip: 'Uyumadan önce de ideal — gece kas beslenmesi.',
+        macroRatio: {p:0.28, c:0.14, f:0.58}, tags:['düşük karb','gece','kazein'] },
+      { name: 'Meyve + Yoğurt', kcalPer100: null, basePct: 0.09,
+        desc: '200g Yunan yoğurdu + mevsim meyvesi (elma, armut, çilek)',
+        why: 'Probiyotik + vitamin + protein. Hazır ve lezzetli.',
+        tip: 'Yunan yoğurdu normal yoğurttan 2 kat protein içerir.',
+        macroRatio: {p:0.24, c:0.60, f:0.16}, tags:['kolay','probiyotik'] },
+      { name: 'Protein Bar / Smoothie', kcalPer100: null, basePct: 0.09,
+        desc: '1 protein bar VEYA 200ml süt + 1 muz + tatlı kaşığı kakao',
+        why: 'Pratik ve hızlı protein. Dışarıdayken çok işe yarar.',
+        tip: 'Bar alırken şeker içeriğine bak — 5g altı ideal.',
+        macroRatio: {p:0.28, c:0.54, f:0.18}, tags:['pratik','dışarıda'] },
+    ]
+  }
+};
+
+// Günlük kaloriye göre öğün kalorisini hesapla
+function calcMealKcal(dailyKcal, mealType, mealCount) {
+  // Distribution by meal count
+  const dist = {
+    3: { kahvalti:0.28, ogle:0.38, aksam:0.34, atistirmalik:0 },
+    4: { kahvalti:0.25, ogle:0.32, aksam:0.30, atistirmalik:0.13 },
+    5: { kahvalti:0.22, ogle:0.28, aksam:0.27, atistirmalik:0.115 }
+  };
+  const d = dist[mealCount] || dist[4];
+  return Math.round(dailyKcal * (d[mealType] || 0.20));
+}
+
+// Öğün için makroları hesapla
+function calcMealMacros(mealKcal, option, totalProtein, totalCarbs, totalFat, mealCount) {
+  const ratio = option.macroRatio;
+  const p = Math.round(mealKcal * ratio.p / 4);
+  const c = Math.round(mealKcal * ratio.c / 4);
+  const f = Math.round(mealKcal * ratio.f / 9);
+  return { kcal: mealKcal, p, c, f };
+}
+
+// YENİ: Beslenme panelini render et
+function renderNutritionPanel(prog) {
+  const s = prog.stats || {};
+  const a = prog.answers || {};
+  const mealCount = parseInt(a.meals) || 3;
+
+  // Makro özeti
+  let h = '<div class="macro-grid">';
+  h += `<div class="macro-card kcal"><div class="macro-val">${s.kcal||'—'}</div><div class="macro-unit">kcal</div><div class="macro-lbl">Günlük</div></div>`;
+  h += `<div class="macro-card"><div class="macro-val">${s.protein||'—'}g</div><div class="macro-unit">protein</div><div class="macro-lbl">Kas</div></div>`;
+  h += `<div class="macro-card"><div class="macro-val">${s.carbs||'—'}g</div><div class="macro-unit">karb</div><div class="macro-lbl">Enerji</div></div>`;
+  h += `<div class="macro-card"><div class="macro-val">${s.fat||'—'}g</div><div class="macro-unit">yağ</div><div class="macro-lbl">Hormon</div></div></div>`;
+
+  // Hedef kilo kutusu
+  if (s.targetWeight && s.weightDiff !== null) {
+    const dir = s.weightDiff >= 0 ? 'kazanacak' : 'verecek';
+    h += `<div class="tip"><div class="tip-lbl">⚖️ Hedef Kilo</div><div class="tip-txt">
+      <strong>Hedef: ${s.targetWeight} kg</strong> — ${Math.abs(s.weightDiff)} kg ${dir}
+      ${s.weeksToGoal ? ` · Tahminen <strong>~${s.weeksToGoal} hafta</strong>` : ''}
+    </div></div>`;
+  }
+
+  // Strateji
+  const n = prog.nutrition || {};
+  if (n.strategy) h += `<div class="tip"><div class="tip-lbl">⚡ Beslenme Stratejisi</div><div class="tip-txt">${n.strategy}</div></div>`;
+
+  // Öğünler
+  const mealTypes = mealCount === 3
+    ? ['kahvalti','ogle','aksam']
+    : mealCount === 4
+    ? ['kahvalti','ogle','aksam','atistirmalik']
+    : ['kahvalti','atistirmalik','ogle','aksam','atistirmalik'];
+
+  // For 5 meals, show atistirmalik twice (different options)
+  const shownSnackCount = { snack: 0 };
+
+  h += '<div class="sec-lbl">Günlük Öğünler — Tıkla, alternatifleri gör</div>';
+
+  const usedMealTypes = mealCount === 5
+    ? ['kahvalti','ogle','aksam','atistirmalik','atistirmalik']
+    : mealTypes;
+
+  usedMealTypes.forEach((mealType, idx) => {
+    const mealDb = MEAL_DB[mealType];
+    if (!mealDb) return;
+    const mealKcal = calcMealKcal(s.kcal || 2000, mealType, mealCount);
+    const snackIdx = mealType === 'atistirmalik' ? shownSnackCount.snack++ : 0;
+    const defaultOption = mealDb.options[snackIdx % mealDb.options.length];
+    const macros = calcMealMacros(mealKcal, defaultOption, s.protein, s.carbs, s.fat, mealCount);
+
+    h += `<div class="meal-card" id="meal_${idx}" onclick="openMealAlts(${idx},'${mealType}',${mealKcal},${snackIdx})">
+      <div class="meal-card-hdr">
+        <div class="meal-card-icon">${mealDb.icon}</div>
+        <div class="meal-card-info">
+          <div class="meal-card-label">${mealDb.label}</div>
+          <div class="meal-card-time">${mealDb.timeHint}</div>
+        </div>
+        <div class="meal-card-kcal">
+          <div class="meal-kcal-num">${mealKcal}</div>
+          <div class="meal-kcal-lbl">kcal</div>
+        </div>
+        <div class="meal-card-arrow">›</div>
+      </div>
+      <div class="meal-card-name">${defaultOption.name}</div>
+      <div class="meal-card-desc">${defaultOption.desc}</div>
+      <div class="meal-macro-pills">
+        <span class="mpill mpill-p">P: ${macros.p}g</span>
+        <span class="mpill mpill-c">K: ${macros.c}g</span>
+        <span class="mpill mpill-f">Y: ${macros.f}g</span>
+      </div>
+    </div>`;
+  });
+
+  // Takviye
+  if (n.supplements) {
+    h += `<div class="sec-lbl">Takviye</div>
+      <div class="meal" style="border-color:#ff4c1f33">
+        <div class="meal-items" style="white-space:pre-line">${n.supplements}</div>
+      </div>`;
+  }
+  return h;
+}
+
+// Öğün alternatifleri modal'ı
+let _mealModalType = null, _mealModalKcal = 0, _mealModalIdx = 0;
+
+function openMealAlts(cardIdx, mealType, mealKcal, snackOffset) {
+  _mealModalType = mealType;
+  _mealModalKcal = mealKcal;
+  _mealModalIdx = cardIdx;
+  const mealDb = MEAL_DB[mealType];
+  const prog_s = program?.stats || {};
+
+  let h = `<div class="modal-title">${mealDb.icon} ${mealDb.label} Alternatifleri</div>
+    <div class="modal-sub">${mealKcal} kcal · ${mealDb.timeHint}</div>`;
+
+  mealDb.options.forEach((opt, i) => {
+    const macros = calcMealMacros(mealKcal, opt, prog_s.protein, prog_s.carbs, prog_s.fat, parseInt(program?.answers?.meals)||3);
+    const tagHtml = opt.tags.map(t=>`<span class="meal-tag">${t}</span>`).join('');
+    h += `<div class="swap-ex" onclick="closeMealAlts()" style="margin-bottom:10px">
+      <div class="swap-ex-top" style="margin-bottom:4px">
+        <div class="swap-ex-name"><strong>${opt.name}</strong></div>
+      </div>
+      <div style="font-size:12px;color:var(--sub);margin-bottom:6px">${opt.desc}</div>
+      <div style="font-size:12px;color:var(--sub);margin-bottom:4px"><strong style="color:var(--text)">Neden:</strong> ${opt.why}</div>
+      <div style="font-size:12px;color:var(--accent2);margin-bottom:8px">💡 ${opt.tip}</div>
+      <div class="meal-macro-pills" style="margin-bottom:6px">
+        <span class="mpill mpill-p">P: ${macros.p}g</span>
+        <span class="mpill mpill-c">K: ${macros.c}g</span>
+        <span class="mpill mpill-f">Y: ${macros.f}g</span>
+        <span class="mpill" style="background:var(--surf2);color:var(--muted)">${macros.kcal} kcal</span>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">${tagHtml}</div>
+    </div>`;
+  });
+
+  document.getElementById('mealAltsContent').innerHTML = h;
+  document.getElementById('mealAltsModal').classList.add('open');
+}
+
+function closeMealAlts() {
+  document.getElementById('mealAltsModal').classList.remove('open');
+}
+
+function renderProfilePanel(prog){
+  const a=prog.answers||{},s=prog.stats||{};
+  const gm={bulk:'Kas & Hacim Kazan',cut:'Yağ Yak & Kas Koru',gain_weight:'Kilo Al',lose_weight:'Kilo Ver',recomp:'Yağ Yak & Kas Yap',maintain:'Formda Kal'};
+  const lm={beginner:'Yeni Başlayan',intermediate:'Orta Seviye',advanced:'İleri Seviye'};
+  const em={gym:'Tam Salon',dumbbells:'Evde Dumbbell',none:'Vücut Ağırlığı'};
+  const im={light:'Kısa (4 hareket)',medium:'Dengeli (6 hareket)',heavy:'Kapsamlı (8 hareket)'};
+  const cm={run:'Koşu',hiit:'HIIT',walk:'Yürüyüş',bike:'Bisiklet',swim:'Yüzme',none:'Yok'};
+  let h=`<div class="ai-badge" style="margin-bottom:12px">✨ Yapay Zeka ile Oluşturuldu</div>`;
+  h+=`<div class="stat-row">
+    <div class="stat-card"><div class="stat-val">${a.height||'—'}</div><div class="stat-lbl">Boy (cm)</div></div>
+    <div class="stat-card"><div class="stat-val">${a.weight||'—'}</div><div class="stat-lbl">Kilo (kg)</div></div>
+    <div class="stat-card"><div class="stat-val">${a.age||'—'}</div><div class="stat-lbl">Yaş</div></div>
+  </div>`;
+  if(s.targetWeight){h+=`<div class="stat-row" style="grid-template-columns:1fr 1fr">
+    <div class="stat-card"><div class="stat-val">${s.targetWeight}</div><div class="stat-lbl">Hedef Kilo</div></div>
+    <div class="stat-card"><div class="stat-val">${s.weeksToGoal?'~'+s.weeksToGoal+'h':'—'}</div><div class="stat-lbl">Tahmini Süre</div></div>
+  </div>`;}
+  h+=`<div class="profile-card">
+    <div class="profile-row"><span class="profile-key">İsim</span><span class="profile-val">${a.name||'—'}</span></div>
+    <div class="profile-row"><span class="profile-key">Hedef</span><span class="profile-val">${gm[a.goal]||'—'}</span></div>
+    <div class="profile-row"><span class="profile-key">Seviye</span><span class="profile-val">${lm[a.level]||'—'}</span></div>
+    <div class="profile-row"><span class="profile-key">Yoğunluk</span><span class="profile-val">${im[a.intensity]||'—'}</span></div>
+    <div class="profile-row"><span class="profile-key">Antrenman</span><span class="profile-val">Haftada ${a.days||'—'} gün</span></div>
+    <div class="profile-row"><span class="profile-key">Ekipman</span><span class="profile-val">${em[a.equipment]||'—'}</span></div>
+    <div class="profile-row"><span class="profile-key">Kardiyo</span><span class="profile-val">${cm[a.cardio]||'—'}</span></div>
+    <div class="profile-row"><span class="profile-key">VKİ (BMI)</span><span class="profile-val" style="color:${prog.bmi>=30?'var(--accent2)':prog.bmi>=25?'#f5a623':'var(--done-border)'}">${prog.bmi||'—'} ${prog.bmi>=30?'— Obez':prog.bmi>=25?'— Fazla Kilolu':prog.bmi>=18.5?'— Normal ✅':'— Zayıf'}</span></div>
+    <div class="profile-row"><span class="profile-key">Yağsız Kütle</span><span class="profile-val">~${prog.leanMass||'—'} kg</span></div>
+    <div class="profile-row"><span class="profile-key">TDEE (Bakım)</span><span class="profile-val">${s.tdee||'—'} kcal</span></div>
+    <div class="profile-row"><span class="profile-key">Günlük Kalori</span><span class="profile-val" style="color:var(--accent2)">${s.kcal||'—'} kcal</span></div>
+    <div class="profile-row"><span class="profile-key">Protein Hedefi</span><span class="profile-val">${s.protein||'—'}g / gün</span></div>
+  </div>
+  <div class="disclaimer"><div class="disclaimer-title">⚠️ Önemli Bilgilendirme</div>Bu program yapay zeka tarafından genel fitness prensipleri doğrultusunda oluşturulmuştur. Tıbbi tavsiye niteliği taşımaz. Kronik hastalığınız varsa bir uzmana danışın.</div>
+  <div style="font-size:11px;color:var(--muted);text-align:center;margin:12px 0 4px">Değişiklik için sağ üstteki ⚙️ butonunu kullan</div>
+  <div style="text-align:center;margin-top:8px">
+    <button class="footer-link" onclick="event.stopPropagation();openLegal('disclaimer')">Sorumluluk Reddi</button> ·
+    <button class="footer-link" onclick="event.stopPropagation();openLegal('terms')">Kullanım Koşulları</button> ·
+    <button class="footer-link" onclick="openLegal('privacy')">Gizlilik</button>
+  </div>`;
+  return h;
+}
+
+// ═══════════════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════════════
+function openSettings(){document.getElementById('settingsModal').classList.add('open');}
+function closeSettings(){document.getElementById('settingsModal').classList.remove('open');}
+function closeModalBg(e){if(e.target===e.currentTarget)e.currentTarget.classList.remove('open');}
+
+function fullReset(){
+  if(!confirm('Tüm veriler silinecek ve baştan başlayacaksın. Emin misin?'))return;
+  localStorage.removeItem('ak_v5');program=null;answers={};
+  closeSettings();showScreen('s-onboard');
+}
+
+const EDIT_DEFS={
+  goal:{type:'single',q:'Hedefi Değiştir',key:'goal',opts:[
+    {v:'bulk',label:'💪 Kas & Hacim Kazan',sub:'+350 kcal'},{v:'cut',label:'🔥 Yağ Yak & Kas Koru',sub:'−450 kcal'},
+    {v:'gain_weight',label:'⬆️ Kilo Al',sub:'+500 kcal'},{v:'lose_weight',label:'⬇️ Kilo Ver',sub:'−600 kcal'},
+    {v:'recomp',label:'⚖️ Yağ Yak & Kas Yap',sub:'Bakım kalorisi'},{v:'maintain',label:'✅ Formda Kal'}
+  ]},
+  target_weight:{type:'text',q:'Hedef Kilo',fields:[{id:'target_weight',label:'Hedef Kilo (kg)',placeholder:'80',inputmode:'decimal'}]},
+  intensity:{type:'single',q:'Antrenman Yoğunluğu',key:'intensity',opts:[
+    {v:'light',label:'Kısa & Odaklı',sub:'~4 hareket'},{v:'medium',label:'Dengeli',sub:'~6 hareket'},{v:'heavy',label:'Kapsamlı',sub:'~8 hareket'}]},
+  days:{type:'single',q:'Antrenman Günleri',key:'days',opts:[{v:'2',label:'2 Gün'},{v:'3',label:'3 Gün'},{v:'4',label:'4 Gün'},{v:'5',label:'5 Gün'}]},
+  equipment:{type:'single',q:'Ekipman',key:'equipment',opts:[{v:'gym',label:'Tam Salon'},{v:'dumbbells',label:'Evde Dumbbell'},{v:'none',label:'Vücut Ağırlığı'}]},
+  cardio:{type:'single',q:'Kardiyo',key:'cardio',opts:[{v:'run',label:'🏃 Koşu'},{v:'hiit',label:'⚡ HIIT'},{v:'walk',label:'🚶 Yürüyüş'},{v:'bike',label:'🚴 Bisiklet'},{v:'swim',label:'🏊 Yüzme'},{v:'none',label:'Kardiyo Yok'}]},
+  meals:{type:'single',q:'Öğün Sayısı',key:'meals',opts:[{v:'3',label:'3 Öğün'},{v:'4',label:'4 Öğün'},{v:'5',label:'5 Öğün'}]},
+  body:{type:'text',q:'Boy ve Kilo Güncelle',fields:[
+    {id:'height',label:'Boy (cm)',placeholder:'175',inputmode:'decimal',min:100,max:250},
+    {id:'weight',label:'Kilo (kg)',placeholder:'75',inputmode:'decimal',min:30,max:300}]},
+};
+
+function editSingle(key){
+  editKey=key;editAnswers={...answers};
+  closeSettings();
+  const def=EDIT_DEFS[key];
+  let h=`<div class="modal-title">${def.q}</div><div style="height:12px"></div>`;
+  if(def.type==='single'){
+    h+='<div class="opts">';
+    def.opts.forEach(o=>{const sel=editAnswers[key]===o.v?'selected':'';h+=`<button class="opt ${sel}" onclick="editSelectOpt('${key}','${o.v}',this)"><div class="opt-check">${sel?'✓':''}</div><div><div class="opt-label">${o.label}</div>${o.sub?`<div class="opt-sub">${o.sub}</div>`:''}</div></button>`;});
+    h+='</div>';
+  }else{
+    h+='<div class="inp-row">';
+    def.fields.forEach(f=>{h+=`<div class="inp-field"><label class="inp-label">${f.label}</label><input class="inp" id="edit_${f.id}" type="text" inputmode="${f.inputmode}" placeholder="${f.placeholder}" value="${editAnswers[f.id]||''}"></div>`;});
+    h+='</div>';
+  }
+  document.getElementById('editContent').innerHTML=h;
+  document.getElementById('editSaveBtn').disabled=(def.type==='single');
+  document.getElementById('editModal').classList.add('open');
+}
+
+function editSelectOpt(key,val,btn){
+  editAnswers[key]=val;
+  document.querySelectorAll('#editContent .opt').forEach(b=>{b.classList.remove('selected');b.querySelector('.opt-check').textContent='';});
+  btn.classList.add('selected');btn.querySelector('.opt-check').textContent='✓';
+  document.getElementById('editSaveBtn').disabled=false;
+}
+
+function closeEdit(){document.getElementById('editModal').classList.remove('open');}
+
+function saveEdit(){
+  const def=EDIT_DEFS[editKey];
+  if(def.type==='text'){def.fields.forEach(f=>{const el=document.getElementById('edit_'+f.id);if(el&&el.value.trim())editAnswers[f.id]=el.value.trim();});}
+  Object.assign(answers,editAnswers);
+  program=buildProgram(answers);
+  localStorage.setItem('ak_v5',JSON.stringify(program));
+  closeEdit();loadApp();
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+checkExisting();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+</script>
+<!-- MEAL ALTERNATIVES MODAL -->
+<div class="modal-overlay" id="mealAltsModal" onclick="closeModalBg(event)">
+  <div class="modal">
+    <div id="mealAltsContent"></div>
+    <button class="modal-cancel" style="margin-top:12px" onclick="closeMealAlts()">Kapat</button>
+  </div>
+</div>
+
+</body>
+</html>
